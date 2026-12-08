@@ -1,0 +1,8 @@
+name = "mechops-auth"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Client ID de l'OAuth App GitHub (public, pas un secret). « Enable Device Flow » doit être coché.
+GITHUB_CLIENT_ID = "REMPLACER_PAR_TON_CLIENT_ID"
+ALLOWED_ORIGINS = "https://mechwii.github.io,http://localhost:4321"

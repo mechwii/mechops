@@ -1,0 +1,273 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Connexion" description="Connecte-toi à MechOps comme avec gh auth login : un code, ton GitHub, et ta progression te suit partout.">
+  <section class="wrap stage">
+    <div class="intro rise">
+      <span class="eyebrow">Connexion</span>
+      <h1 class="h1">Pas d’e-mail. <span class="grad">Pas de mot de passe.</span></h1>
+      <p class="lead">
+        On se connecte comme un ops : depuis un terminal. Ton GitHub sert d’identité, et ta progression, tes notes et tes
+        projets sont rangés dans un Gist privé sur ton propre compte. MechOps ne stocke rien sur aucun serveur.
+      </p>
+      <ul class="facts">
+        <li><span class="k">↑ ↓</span> choisir · <span class="k">Entrée</span> valider · <span class="k">Échap</span> revenir</li>
+        <li>Portée demandée : <code>gist</code> et <code>read:user</code>, rien d’autre</li>
+        <li>Révocable à tout moment depuis GitHub → Settings → Applications</li>
+      </ul>
+    </div>
+
+    <div class="window term rise" style="animation-delay:0.1s">
+      <div class="window-bar"><i></i><i></i><i></i><span data-bar-title>mechops — zsh — 80×24</span></div>
+      <div class="screen" data-screen tabindex="0" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <input type="file" accept="application/json" data-import hidden />
+</Base>
+
+<style>
+  .stage { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding-block: clamp(2.5rem, 7vw, 5.5rem); }
+  .intro .h1 { margin: 0.8rem 0 1.1rem; }
+  .facts { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; gap: 0.6rem; font-size: 0.9rem; color: var(--ink-2); }
+  .facts li { padding-left: 1.1rem; position: relative; }
+  .facts li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .facts code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-sunken); padding: 0.05em 0.35em; border-radius: 5px; }
+  .k { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.1rem 0.4rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 6px; background: var(--bg-raised); }
+  .term { box-shadow: 0 50px 100px -40px rgba(5, 80, 60, 0.55); }
+  .screen {
+    min-height: 470px; padding: 1.2rem 1.4rem 1.6rem; outline: none;
+    font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.7; color: var(--panel-ink);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .screen :global(.ascii) { color: #34d399; line-height: 1.2; font-size: 0.78rem; font-variant-ligatures: none; font-family: ui-monospace, "SF Mono", Menlo, monospace; margin-bottom: 0.6rem; white-space: pre; overflow-x: auto; }
+  .screen :global(.dim) { color: var(--panel-ink-2); }
+  .screen :global(.ok) { color: #34d399; }
+  .screen :global(.warn) { color: #fbbf24; }
+  .screen :global(.err) { color: #fb7185; }
+  .screen :global(.p) { color: #6ee7b7; }
+  .screen :global(.menu) { margin: 0.3rem 0 0.4rem; }
+  .screen :global(.opt) { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--panel-ink-2); font: inherit; padding: 0.1rem 0; cursor: pointer; }
+  .screen :global(.opt[aria-selected='true']) { color: #fff; }
+  .screen :global(.opt[aria-selected='true'])::before { content: '❯ '; color: #34d399; }
+  .screen :global(.opt:not([aria-selected='true']))::before { content: '  '; }
+  .screen :global(.opt .tag) { color: var(--panel-ink-2); }
+  .screen :global(.code) {
+    display: inline-block; margin: 0.6rem 0; padding: 0.55rem 1rem; border-radius: 10px; letter-spacing: 0.3em;
+    font-size: 1.6rem; font-weight: 700; color: #052e22; background: linear-gradient(135deg, #34d399, #6ee7b7); cursor: pointer;
+  }
+  .screen :global(.qr) { display: flex; gap: 1.2rem; align-items: center; margin: 0.6rem 0; }
+  .screen :global(.qr svg) { width: 128px; height: 128px; background: #fff; padding: 8px; border-radius: 12px; }
+  .screen :global(.cursor) { display: inline-block; width: 0.6em; height: 1.1em; background: #34d399; vertical-align: -0.2em; animation: blink 1s steps(1) infinite; }
+  .screen :global(input.tok) { background: transparent; border: 0; border-bottom: 1px dashed var(--panel-ink-2); color: #fff; font: inherit; width: min(100%, 30rem); outline: none; padding: 0.1rem 0; }
+  .screen :global(.avatar) { width: 56px; height: 56px; border-radius: 14px; border: 2px solid #34d399; }
+  .screen :global(.who) { display: flex; gap: 1rem; align-items: center; margin: 0.5rem 0 0.6rem; }
+  .screen :global(.spin)::after { content: '⠋'; animation: spin 0.8s steps(8) infinite; display: inline-block; margin-left: 0.4rem; color: #fbbf24; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes spin { 0% { content: '⠋'; } 12% { content: '⠙'; } 25% { content: '⠹'; } 37% { content: '⠸'; } 50% { content: '⠼'; } 62% { content: '⠴'; } 75% { content: '⠦'; } 87% { content: '⠧'; } }
+  @media (max-width: 980px) { .stage { grid-template-columns: 1fr; } .screen { min-height: 420px; } }
+</style>
+
+<script>
+  import { renderSVG } from 'uqr';
+  import { connect, deviceFlowAvailable, disconnect, lastSync, pollDeviceFlow, startDeviceFlow, syncNow, token, user, onSync } from '../lib/sync';
+  import { exportState, importState, resetAll } from '../lib/store';
+
+  const screen = document.querySelector<HTMLElement>('[data-screen]')!;
+  const fileInput = document.querySelector<HTMLInputElement>('[data-import]')!;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  const ASCII = String.raw`
+ __  __           _      ___
+|  \/  | ___  ___| |__  / _ \ _ __  ___
+| |\/| |/ _ \/ __| '_ \| | | | '_ \/ __|
+| |  | |  __/ (__| | | | |_| | |_) \__ \
+|_|  |_|\___|\___|_| |_|\___/| .__/|___/
+                             |_|  sudo deviens-expert`;
+
+  let abort: AbortController | null = null;
+  let keyHandler: ((e: KeyboardEvent) => void) | null = null;
+
+  const line = (html = '') => { const d = document.createElement('div'); d.innerHTML = html; screen.append(d); screen.scrollTop = screen.scrollHeight; return d; };
+  const clear = () => { screen.innerHTML = ''; };
+
+  async function type(text: string, cls = '') {
+    const d = line(`<span class="p">$</span> <span class="${cls}"></span><span class="cursor"></span>`);
+    const span = d.querySelector('span:nth-child(2)')!;
+    for (const ch of text) { span.textContent += ch; if (!reduced) await sleep(28 + Math.random() * 40); }
+    d.querySelector('.cursor')?.remove();
+    await sleep(reduced ? 0 : 220);
+  }
+
+  function menu(question: string, options: { label: string; hint?: string; run: () => void }[]) {
+    line(`<span class="warn">?</span> ${question} <span class="dim">(↑↓ puis Entrée)</span>`);
+    const box = line();
+    box.className = 'menu';
+    box.setAttribute('role', 'listbox');
+    let i = 0;
+    const draw = () => {
+      box.innerHTML = options.map((o, k) => `<button type="button" class="opt" role="option" data-k="${k}" aria-selected="${k === i}">${o.label}${o.hint ? ` <span class="tag">— ${o.hint}</span>` : ''}</button>`).join('');
+      box.querySelectorAll<HTMLButtonElement>('.opt').forEach((b) => {
+        b.addEventListener('mouseenter', () => { i = Number(b.dataset.k); draw(); });
+        b.addEventListener('click', () => choose(Number(b.dataset.k)));
+      });
+    };
+    const choose = (k: number) => {
+      if (keyHandler) document.removeEventListener('keydown', keyHandler);
+      keyHandler = null;
+      box.innerHTML = `<span class="ok">✔</span> ${options[k].label}`;
+      options[k].run();
+    };
+    keyHandler = (e) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (e.key === 'ArrowDown') { i = (i + 1) % options.length; draw(); e.preventDefault(); }
+      if (e.key === 'ArrowUp') { i = (i - 1 + options.length) % options.length; draw(); e.preventDefault(); }
+      if (e.key === 'Enter') { e.preventDefault(); choose(i); }
+    };
+    document.addEventListener('keydown', keyHandler);
+    draw();
+  }
+
+  async function boot() {
+    clear();
+    const a = line();
+    a.className = 'ascii';
+    a.textContent = ASCII;
+    if (token() && user()) return loggedIn();
+    await type('mechops login');
+    line('<span class="dim">Aucune session active sur cet appareil.</span>');
+    menu('Comment veux-tu te connecter ?', [
+      { label: 'GitHub', hint: deviceFlowAvailable() ? 'code à valider, comme gh auth login' : 'bientôt (proxy non configuré)', run: () => (deviceFlowAvailable() ? device() : unavailable()) },
+      { label: 'Token GitHub', hint: 'coller un token « gist »', run: tokenFlow },
+      { label: 'Mode invité', hint: 'tout reste dans ce navigateur', run: guest },
+    ]);
+  }
+
+  async function unavailable() {
+    line('<span class="warn">!</span> La connexion par code n’est pas encore activée sur ce déploiement.');
+    line('<span class="dim">  L’admin doit déployer le proxy (voir worker/README.md). En attendant, utilise un token.</span>');
+    await sleep(400);
+    tokenFlow();
+  }
+
+  async function device() {
+    abort = new AbortController();
+    const wait = line('<span class="dim">Demande d’un code à GitHub</span><span class="spin"></span>');
+    try {
+      const code = await startDeviceFlow();
+      wait.innerHTML = '<span class="ok">✔</span> Code obtenu.';
+      line('<span class="warn">!</span> Copie ce code à usage unique :');
+      const c = line(`<span class="code" title="Cliquer pour copier">${esc(code.user_code)}</span>`);
+      c.querySelector('.code')!.addEventListener('click', () => navigator.clipboard.writeText(code.user_code));
+      navigator.clipboard?.writeText(code.user_code).catch(() => {});
+      const qr = line(`<div class="qr">${renderSVG(code.verification_uri, { border: 1 })}<div>Puis ouvre <a class="ok" href="${esc(code.verification_uri)}" target="_blank" rel="noopener">${esc(code.verification_uri.replace('https://', ''))}</a><br><span class="dim">ou scanne le QR code avec ton téléphone.</span><br><span class="dim">Le code est déjà dans ton presse-papiers.</span></div></div>`);
+      qr.querySelector('a')!.addEventListener('click', () => {});
+      const pending = line('<span class="dim">En attente de ta validation sur GitHub</span><span class="spin"></span>');
+      const tok = await pollDeviceFlow(code, abort.signal);
+      pending.innerHTML = '<span class="ok">✔</span> Autorisation reçue.';
+      await finish(tok);
+    } catch (e: any) {
+      line(`<span class="err">✘ ${esc(e.message ?? String(e))}</span>`);
+      retry();
+    }
+  }
+
+  function tokenFlow() {
+    line('<span class="dim">Crée un token « fine-grained » avec la permission <span class="ok">Gists : Read and write</span> :</span>');
+    line('<a class="ok" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> <span class="dim">(ou un token classique, scope « gist »)</span>');
+    const d = line('<span class="warn">?</span> Colle ton token : <input class="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" />');
+    const input = d.querySelector('input')!;
+    input.focus();
+    input.addEventListener('keydown', async (e) => {
+      if (e.key === 'Escape') { boot(); return; }
+      if (e.key !== 'Enter' || !input.value.trim()) return;
+      input.disabled = true;
+      await finish(input.value.trim());
+    });
+  }
+
+  async function finish(t: string) {
+    const w = line('<span class="dim">Vérification et première synchronisation</span><span class="spin"></span>');
+    try {
+      await connect(t);
+      w.innerHTML = '<span class="ok">✔</span> Connecté.';
+      await sleep(500);
+      loggedIn();
+    } catch (e: any) {
+      w.innerHTML = `<span class="err">✘ ${esc(e.message ?? String(e))}</span>`;
+      retry();
+    }
+  }
+
+  async function guest() {
+    line('<span class="ok">✔</span> Mode invité : ta progression reste dans ce navigateur.');
+    line('<span class="dim">  Pense à exporter régulièrement, ou connecte GitHub plus tard.</span>');
+    await sleep(300);
+    actions(false);
+  }
+
+  function retry() {
+    menu('Que faire ?', [
+      { label: 'Réessayer', run: boot },
+      { label: 'Utiliser un token à la place', run: tokenFlow },
+    ]);
+  }
+
+  async function loggedIn() {
+    const u = user()!;
+    clear();
+    const a = line();
+    a.className = 'ascii';
+    a.textContent = ASCII;
+    await type('mechops whoami');
+    line(`<div class="who"><img class="avatar" src="${esc(u.avatar_url)}" alt="" /><div><span class="ok">●</span> connecté en tant que <strong>@${esc(u.login)}</strong><br><span class="dim" data-last>synchro : ${lastSync() ? new Date(lastSync()).toLocaleString('fr-FR') : 'jamais'}</span></div></div>`);
+    actions(true);
+  }
+
+  function actions(connected: boolean) {
+    const opts = [
+      ...(connected ? [{ label: 'Synchroniser maintenant', hint: 'mechops sync', run: async () => { const w = line('<span class="dim">Synchronisation</span><span class="spin"></span>'); await syncNow(); w.innerHTML = '<span class="ok">✔</span> À jour.'; actions(true); } }] : [{ label: 'Connecter GitHub', run: boot2 }]),
+      { label: 'Exporter ma progression', hint: 'fichier .json', run: () => { download(); actions(connected); } },
+      { label: 'Importer une sauvegarde', hint: 'fusion', run: () => { fileInput.click(); actions(connected); } },
+      { label: 'Aller au parcours', run: () => (location.href = document.querySelector<HTMLAnchorElement>('.brand')!.href + 'parcours/') },
+      ...(connected ? [{ label: 'Se déconnecter', hint: 'le Gist reste sur ton compte', run: () => { disconnect(); boot(); } }] : []),
+      { label: 'Tout effacer sur cet appareil', hint: 'irréversible', run: () => { if (confirm('Effacer toute la progression et les notes de ce navigateur ?')) { resetAll(); line('<span class="warn">Données locales effacées.</span>'); } actions(connected); } },
+    ];
+    menu(connected ? 'Et maintenant ?' : 'Options', opts);
+  }
+
+  async function boot2() {
+    clear();
+    const a = line(); a.className = 'ascii'; a.textContent = ASCII;
+    await type('mechops login');
+    menu('Comment veux-tu te connecter ?', [
+      { label: 'GitHub', hint: 'code à valider', run: () => (deviceFlowAvailable() ? device() : unavailable()) },
+      { label: 'Token GitHub', run: tokenFlow },
+    ]);
+  }
+
+  function download() {
+    const blob = new Blob([JSON.stringify(exportState(), null, 2)], { type: 'application/json' });
+    const el = document.createElement('a');
+    el.href = URL.createObjectURL(blob);
+    el.download = `mechops-${new Date().toLocaleDateString('sv-SE')}.json`;
+    el.click();
+    URL.revokeObjectURL(el.href);
+    line('<span class="ok">✔</span> Export téléchargé.');
+  }
+
+  fileInput.addEventListener('change', async () => {
+    const f = fileInput.files?.[0];
+    if (!f) return;
+    try { importState(JSON.parse(await f.text()), 'merge'); line('<span class="ok">✔</span> Sauvegarde fusionnée.'); }
+    catch { line('<span class="err">✘ Fichier invalide.</span>'); }
+    fileInput.value = '';
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) { abort?.abort(); } });
+  onSync((s) => { const el = screen.querySelector('[data-last]'); if (el && s === 'ok') el.textContent = `synchro : ${new Date().toLocaleString('fr-FR')}`; });
+  boot();
+</script>
