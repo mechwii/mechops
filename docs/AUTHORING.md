@@ -91,3 +91,34 @@ ANSSI (cyber.gouv.fr), roadmap.sh/devops, 90DaysOfDevOps (github.com/MichaelCade
 devops-exercises (github.com/bregman-arie/devops-exercises), OverTheWire Bandit (overthewire.org/wargames/bandit/),
 Killercoda (killercoda.com), KodeKloud free labs, Kubernetes the Hard Way (github.com/kelseyhightower/kubernetes-the-hard-way).
 Chaînes vidéo : Xavki, Cookieconnecté, TechWorld with Nana, KodeKloud, freeCodeCamp, NetworkChuck, That DevOps Guy.
+
+## Niveau expert (vague d'approfondissement)
+
+Objectif : qu'un apprenant qui finit une piste en sache **plus** que ce que couvre la doc de Stéphane Robert
+sur le même sujet, et puisse tenir un entretien technique d'ingénieur confirmé. Chaque module garde ses sections
+existantes (on les corrige et on les enrichit, on ne les jette pas) et reçoit en plus :
+
+**Leçons** (cible 2 500 à 4 000 mots de corps), avant `## À retenir`, dans cet ordre :
+
+1. `## Sous le capot` — comment ça marche vraiment : structures internes, appels système, algorithmes,
+   protocoles, formats sur disque, chemin d'une requête. Schémas ASCII bienvenus.
+2. `## En production` — ce que font les équipes sérieuses : conventions, dimensionnement, limites connues,
+   modes de défaillance, sécurité, coût, choix d'architecture et leurs compromis (tableau si utile).
+3. `## Pièges et dépannage` — tableau `Symptôme | Cause probable | Diagnostic | Correction`, au moins 5 lignes,
+   puis les commandes de diagnostic réelles.
+4. `## Exercices` — 3 à 5 exercices gradués (du rappel au cas réel), chacun suivi de sa solution dans
+   `<details><summary>Solution</summary>` … `</details>`.
+5. `## Questions d'entretien` — 4 à 6 questions qu'on pose vraiment en entretien DevOps/SRE en France et en Suisse,
+   réponse attendue dans `<details><summary>Réponse attendue</summary>` … `</details>`.
+
+**Labs** : garder la structure, ajouter `## Défi` (une variante plus difficile sans solution guidée, avec critères
+de réussite), enrichir le dépannage (au moins 4 cas en `<details>`), et ajouter `## Ce que tu dois savoir expliquer`
+(4 à 6 puces qu'un recruteur pourrait te demander de justifier).
+
+**Quiz** : 5 questions par module, dont au moins 2 de raisonnement (scénario, diagnostic), pas de pure mémoire.
+
+**Nouveaux modules** : chaque piste reçoit 2 à 4 modules `avance` ou `expert` qui comblent les manques réels
+du sujet (numérotés à la suite des existants). Ils suivent le même format.
+
+Règles inchangées : français, tutoiement, aucun emoji, rédaction originale, commandes réelles et vérifiées,
+labs gratuits, `node scripts/check-content.mjs src/content/modules/<piste>` à 0 erreur.
