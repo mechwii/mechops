@@ -1,0 +1,127 @@
+---
+interface Props {
+  id: string;
+  items: { q: string; options: string[]; answer: number; explain?: string }[];
+}
+const { id, items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="quiz card" data-quiz data-id={id} data-total={items.length} id="quiz">
+    <header>
+      <div>
+        <span class="eyebrow">Auto-évaluation</span>
+        <h2 class="h3">Quiz · {items.length} question{items.length > 1 ? 's' : ''}</h2>
+      </div>
+      <span class="chip" data-best hidden></span>
+    </header>
+    <ol>
+      {items.map((it, qi) => (
+        <li class="q" data-answer={it.answer}>
+          <p class="qt"><span class="num">{qi + 1}</span>{it.q}</p>
+          <div class="opts">
+            {it.options.map((o, oi) => (
+              <button type="button" class="opt" data-i={oi}>
+                <span class="letter">{String.fromCharCode(65 + oi)}</span>
+                <span>{o}</span>
+              </button>
+            ))}
+          </div>
+          {it.explain && <p class="explain" hidden>{it.explain}</p>}
+        </li>
+      ))}
+    </ol>
+    <footer>
+      <p class="score" data-score>Réponds à toutes les questions pour voir ton score.</p>
+      <button type="button" class="btn btn-ghost btn-sm" data-retry hidden>Recommencer</button>
+    </footer>
+  </section>
+)}
+
+<style>
+  .quiz { padding: clamp(1.25rem, 3vw, 2rem); margin-top: 3rem; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
+  header .h3 { margin-top: 0.3rem; font-size: 1.35rem; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.75rem; }
+  .qt { font-weight: 650; margin: 0 0 0.75rem; display: flex; gap: 0.7rem; line-height: 1.45; }
+  .num {
+    flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ink); color: var(--bg); font-size: 0.75rem; font-weight: 700;
+  }
+  .opts { display: grid; gap: 0.5rem; padding-left: 2.3rem; }
+  .opt {
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; text-align: left;
+    padding: 0.7rem 0.9rem; border: 1.5px solid var(--rule); border-radius: var(--r-sm);
+    background: var(--bg); cursor: pointer; font-size: 0.9375rem; color: var(--ink-2); line-height: 1.4;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt:hover:not([disabled]) { border-color: var(--accent); color: var(--ink); }
+  .letter {
+    flex: none; width: 1.5rem; height: 1.5rem; border-radius: 7px; display: grid; place-items: center;
+    background: var(--bg-sunken); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600;
+  }
+  .opt[disabled] { cursor: default; }
+  .opt[data-r='ok'] { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+  .opt[data-r='ok'] .letter { background: var(--ok); color: #fff; }
+  .opt[data-r='ko'] { border-color: var(--danger); background: var(--danger-soft); color: var(--ink); }
+  .opt[data-r='ko'] .letter { background: var(--danger); color: #fff; }
+  .explain { margin: 0.75rem 0 0 2.3rem; padding: 0.75rem 0.95rem; border-radius: var(--r-sm); background: var(--bg-sunken); font-size: 0.9rem; color: var(--ink-2); }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .score { margin: 0; font-weight: 600; color: var(--ink-2); }
+  .score strong { color: var(--accent-deep); font-size: 1.25rem; }
+  [data-theme='dark'] .score strong { color: var(--accent); }
+</style>
+
+<script>
+  import { load, setQuiz } from '../lib/store';
+
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((root) => {
+    const id = root.dataset.id!;
+    const total = Number(root.dataset.total);
+    const best = root.querySelector<HTMLElement>('[data-best]')!;
+    const scoreEl = root.querySelector<HTMLElement>('[data-score]')!;
+    const retry = root.querySelector<HTMLButtonElement>('[data-retry]')!;
+    let answered = 0;
+    let correct = 0;
+
+    const showBest = () => {
+      const r = load().quiz[id];
+      if (r) { best.hidden = false; best.textContent = `Meilleur score ${r.score}/${r.total}`; best.className = 'chip chip-accent'; }
+    };
+    showBest();
+
+    root.querySelectorAll<HTMLElement>('.q').forEach((q) => {
+      const good = Number(q.dataset.answer);
+      q.querySelectorAll<HTMLButtonElement>('.opt').forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.i);
+          q.querySelectorAll<HTMLButtonElement>('.opt').forEach((o) => {
+            o.disabled = true;
+            if (Number(o.dataset.i) === good) o.dataset.r = 'ok';
+          });
+          if (i !== good) b.dataset.r = 'ko';
+          else correct++;
+          const ex = q.querySelector<HTMLElement>('.explain');
+          if (ex) ex.hidden = false;
+          answered++;
+          if (answered === total) {
+            setQuiz(id, correct, total);
+            const pct = Math.round((correct / total) * 100);
+            scoreEl.innerHTML = `Score : <strong>${correct}/${total}</strong> · ${pct >= 80 ? 'solide, tu peux avancer.' : pct >= 50 ? 'pas mal, relis les points ratés.' : 'relis la leçon avant de continuer.'}`;
+            retry.hidden = false;
+            showBest();
+          }
+        }),
+      );
+    });
+
+    retry.addEventListener('click', () => {
+      answered = 0;
+      correct = 0;
+      root.querySelectorAll<HTMLButtonElement>('.opt').forEach((o) => { o.disabled = false; delete o.dataset.r; });
+      root.querySelectorAll<HTMLElement>('.explain').forEach((e) => (e.hidden = true));
+      scoreEl.textContent = 'Réponds à toutes les questions pour voir ton score.';
+      retry.hidden = true;
+    });
+  });
+</script>

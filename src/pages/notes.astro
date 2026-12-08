@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Mes notes" description="Toutes tes notes de leçons, labs et projets au même endroit : recherche, lecture, export Markdown.">
+  <section class="wrap head rise">
+    <span class="eyebrow">Carnet</span>
+    <h1 class="h1">Mes notes</h1>
+    <p class="lead">Toutes les notes prises à côté des leçons, des labs et des projets. Exporte-les en Markdown pour les pousser dans ton dépôt <code>devops-journey</code>.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5" /><path d="m11 11 3.5 3.5" /></svg>
+        <input type="search" placeholder="Filtrer mes notes…" data-filter />
+      </div>
+      <span class="count mono" data-count></span>
+      <button type="button" class="btn btn-primary btn-sm" data-export>Exporter tout en Markdown</button>
+    </div>
+    <div class="grid" data-grid></div>
+    <div class="empty card" data-empty hidden>
+      <p class="h3">Ton carnet est vide.</p>
+      <p>Ouvre une leçon : le bloc-notes est à droite (ou touche <span class="kbd">N</span>). Tout ce que tu écris arrive ici.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(2.5rem, 6vw, 4rem) 2rem; max-width: 860px; }
+  .head .h1 { margin: 0.7rem 0 0.8rem; }
+  .head code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-sunken); padding: 0.05em 0.35em; border-radius: 5px; }
+  .toolbar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .search { flex: 1; min-width: 240px; display: flex; gap: 0.6rem; align-items: center; height: 2.75rem; padding: 0 1rem; border: 1px solid var(--rule); border-radius: var(--r-pill); background: var(--bg-raised); color: var(--ink-3); }
+  .search input { flex: 1; border: 0; outline: none; background: transparent; }
+  .count { color: var(--ink-3); font-size: 0.8rem; }
+  .grid { columns: 3 320px; column-gap: 1rem; }
+  .grid :global(.note) { break-inside: avoid; margin-bottom: 1rem; padding: 1.25rem 1.35rem; display: block; text-decoration: none; color: var(--ink); }
+  .grid :global(.note .meta) { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .grid :global(.note .t) { font-weight: 700; display: block; margin-bottom: 0.6rem; line-height: 1.35; }
+  .grid :global(.note .body) { font-size: 0.875rem; color: var(--ink-2); line-height: 1.6; max-height: 16rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+  .grid :global(.note .body p), .grid :global(.note .body ul), .grid :global(.note .body pre) { margin: 0.35rem 0; }
+  .grid :global(.note .body pre) { background: var(--bg-sunken); padding: 0.5rem; border-radius: 8px; overflow: hidden; font-size: 0.78rem; }
+  .grid :global(.note .body code) { font-family: var(--font-mono); font-size: 0.85em; }
+  .grid :global(.note .date) { font-size: 0.72rem; color: var(--ink-3); font-family: var(--font-mono); }
+  .empty { padding: 2rem; text-align: center; }
+  .empty p { color: var(--ink-2); }
+</style>
+
+<script>
+  import { catalog } from '../lib/catalog';
+  import { load } from '../lib/store';
+  import { renderMarkdown } from '../lib/md';
+  import { moduleHref, projectHref } from '../lib/paths';
+
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const filter = document.querySelector<HTMLInputElement>('[data-filter]')!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  catalog().then((c) => {
+    const mods = Object.fromEntries(c.modules.map((m) => [m.id, m]));
+    const projs = Object.fromEntries(c.projects.map((p) => [p.id, p]));
+    const codes = Object.fromEntries(c.tracks.map((t) => [t.id, t.code]));
+    const notes = Object.entries(load().notes)
+      .filter(([, n]) => n.text.trim())
+      .map(([key, n]) => {
+        const [kind, id] = [key.slice(0, 1), key.slice(2)];
+        const m = kind === 'm' ? mods[id] : null;
+        const p = kind === 'p' ? projs[id] : null;
+        return {
+          key, n,
+          title: m?.title ?? p?.title ?? id,
+          url: m ? moduleHref(id) : p ? projectHref(id) : '#',
+          tag: m ? (m.k === 'lab' ? `LAB · ${codes[m.t]}` : codes[m.t]) : 'PROJET',
+        };
+      })
+      .sort((a, b) => b.n.ts - a.n.ts);
+
+    const draw = () => {
+      const q = filter.value.trim().toLowerCase();
+      const list = notes.filter((x) => !q || x.title.toLowerCase().includes(q) || x.n.text.toLowerCase().includes(q));
+      grid.innerHTML = list.map((x) => `
+        <a class="note card card-hover" href="${x.url}">
+          <div class="meta"><span class="chip ${x.tag.startsWith('LAB') ? 'chip-lab' : 'chip-accent'}">${esc(x.tag)}</span><span class="date">${new Date(x.n.ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span></div>
+          <span class="t">${esc(x.title)}</span>
+          <div class="body">${renderMarkdown(x.n.text)}</div>
+        </a>`).join('');
+      empty.hidden = notes.length > 0;
+      const words = notes.reduce((a, x) => a + x.n.text.trim().split(/\s+/).length, 0);
+      count.textContent = notes.length ? `${list.length} note${list.length > 1 ? 's' : ''} · ${words} mots au total` : '';
+    };
+    filter.addEventListener('input', draw);
+    draw();
+
+    document.querySelector('[data-export]')!.addEventListener('click', () => {
+      const md = [`# Mes notes MechOps\n\n_Export du ${new Date().toLocaleDateString('fr-FR')}_\n`]
+        .concat(notes.map((x) => `\n---\n\n## ${x.title}\n\n${x.n.text.trim()}\n`))
+        .join('');
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mechops-notes-${new Date().toLocaleDateString('sv-SE')}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  });
+</script>

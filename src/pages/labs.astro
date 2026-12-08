@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import { allModules, minutes } from '../lib/content';
+import { levels, trackById, tracks } from '../data/curriculum';
+import { moduleHref } from '../lib/paths';
+
+const labs = (await allModules()).filter((m) => m.data.kind === 'lab');
+const usedTracks = tracks.filter((t) => labs.some((l) => l.data.track === t.id));
+const totalTime = labs.reduce((s, l) => s + l.data.duration, 0);
+---
+
+<Base title="Labs" description="Tous les labs pratiques de MechOps : gratuits, pas à pas, avec étapes à cocher, vérifications et solutions.">
+  <section class="wrap head rise">
+    <span class="eyebrow">Pratique</span>
+    <h1 class="h1">{labs.length} labs. <span class="grad">Zéro euro.</span></h1>
+    <p class="lead">
+      On apprend le DevOps en cassant et en réparant. Chaque lab se fait en local (Docker, kind, Multipass) ou dans un
+      bac à sable en ligne gratuit, avec des étapes à cocher, des commandes de vérification et les solutions.
+      Durée totale : {minutes(totalTime)}.
+    </p>
+    <div class="envs">
+      <a class="chip" href="https://killercoda.com/playgrounds" target="_blank" rel="noopener">Killercoda ↗</a>
+      <a class="chip" href="https://labs.play-with-docker.com/" target="_blank" rel="noopener">Play with Docker ↗</a>
+      <a class="chip" href="https://github.com/features/codespaces" target="_blank" rel="noopener">GitHub Codespaces ↗</a>
+      <a class="chip" href="https://canonical.com/multipass" target="_blank" rel="noopener">Multipass ↗</a>
+      <a class="chip" href="https://kind.sigs.k8s.io/" target="_blank" rel="noopener">kind ↗</a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="filters" role="tablist" aria-label="Filtrer par piste">
+      <button type="button" class="chip chip-dark" data-filter="all">Tous <span class="n">{labs.length}</span></button>
+      {usedTracks.map((t) => (
+        <button type="button" class="chip" data-filter={t.id}>{t.title} <span class="n">{labs.filter((l) => l.data.track === t.id).length}</span></button>
+      ))}
+      <label class="hide-done"><input type="checkbox" data-hide-done /> Masquer les labs terminés</label>
+    </div>
+
+    <div class="grid">
+      {labs.map((l) => (
+        <a class="lab card card-hover" href={moduleHref(l.id)} data-track={l.data.track} data-id={l.id} data-total={l.data.tasks.length}>
+          <div class="top">
+            <span class="chip chip-lab">{trackById[l.data.track].code}</span>
+            <span class="state mono" data-state>À faire</span>
+          </div>
+          <h2 class="h3">{l.data.title.replace(/^Lab — /, '')}</h2>
+          <p>{l.data.description}</p>
+          {l.data.environment && <span class="env mono">▸ {l.data.environment.name}</span>}
+          <div class="foot">
+            <span>{levels[l.data.level]}</span>
+            <span>{minutes(l.data.duration)}</span>
+            <span>{l.data.tasks.length} étapes</span>
+          </div>
+          <div class="bar"><i data-bar></i></div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem; max-width: 880px; }
+  .head .h1 { margin: 0.8rem 0 1rem; }
+  .envs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.25rem; }
+  .envs a { text-decoration: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; align-items: center; }
+  .filters button { cursor: pointer; height: 2.1rem; }
+  .hide-done { margin-left: auto; font-size: 0.85rem; color: var(--ink-2); display: flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+  .lab { padding: 1.35rem; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 0.55rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .state { font-size: 0.72rem; color: var(--ink-3); }
+  .state[data-s='done'] { color: var(--ok); }
+  .state[data-s='doing'] { color: var(--lab); }
+  .lab p { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+  .env { font-size: 0.72rem; color: var(--ink-3); }
+  .foot { display: flex; gap: 0.9rem; font-size: 0.78rem; color: var(--ink-3); margin-top: auto; padding-top: 0.5rem; }
+  .bar > i { background: linear-gradient(90deg, var(--lab), #fbbf24); }
+  [hidden] { display: none !important; }
+</style>
+
+<script>
+  import { load } from '../lib/store';
+  const s = load();
+  const cards = [...document.querySelectorAll<HTMLElement>('.lab')];
+  cards.forEach((c) => {
+    const id = c.dataset.id!;
+    const total = Number(c.dataset.total);
+    let n = 0;
+    for (let i = 0; i < total; i++) if (s.tasks[`${id}#${i}`]?.v) n++;
+    const done = !!s.done[id]?.v;
+    c.querySelector<HTMLElement>('[data-bar]')!.style.setProperty('--p', `${done ? 100 : total ? (n / total) * 100 : 0}%`);
+    const st = c.querySelector<HTMLElement>('[data-state]')!;
+    st.dataset.s = done ? 'done' : n ? 'doing' : '';
+    st.textContent = done ? '✓ Terminé' : n ? `${n}/${total} étapes` : 'À faire';
+    c.dataset.done = String(done);
+  });
+
+  let filter = 'all';
+  const hide = document.querySelector<HTMLInputElement>('[data-hide-done]')!;
+  const apply = () => cards.forEach((c) => {
+    c.hidden = (filter !== 'all' && c.dataset.track !== filter) || (hide.checked && c.dataset.done === 'true');
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter!;
+    document.querySelectorAll('[data-filter]').forEach((x) => x.classList.toggle('chip-dark', x === b));
+    apply();
+  }));
+  hide.addEventListener('change', apply);
+</script>

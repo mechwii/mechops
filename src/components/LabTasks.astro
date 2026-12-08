@@ -1,0 +1,108 @@
+---
+interface Props {
+  id: string;
+  tasks: { title: string; detail?: string }[];
+  environment?: { name: string; url?: string; note?: string };
+}
+const { id, tasks, environment } = Astro.props;
+
+const md = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<section class="mission card" data-tasks data-id={id} data-total={tasks.length}>
+  <div class="top">
+    <div>
+      <span class="eyebrow lab">Mission du lab</span>
+      <p class="h3">Coche chaque étape une fois validée</p>
+    </div>
+    <div class="ring" data-ring style="--p: 0">
+      <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" /><circle class="fg" cx="18" cy="18" r="15.5" pathLength="100" /></svg>
+      <span data-ring-label>0/{tasks.length}</span>
+    </div>
+  </div>
+
+  {environment && (
+    <div class="env">
+      <span class="env-ico">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="m7 10 3 2-3 2M13 15h4" /></svg>
+      </span>
+      <div>
+        <span class="label">Environnement</span>
+        <p>
+          {environment.url ? <a href={environment.url} target="_blank" rel="noopener">{environment.name} ↗</a> : environment.name}
+        </p>
+        {environment.note && <p class="note">{environment.note}</p>}
+      </div>
+    </div>
+  )}
+
+  <ul>
+    {tasks.map((t, i) => (
+      <li>
+        <label>
+          <input type="checkbox" data-i={i} />
+          <span class="box"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg></span>
+          <span class="txt">
+            <span class="t" set:html={md(t.title)} />
+            {t.detail && <span class="d" set:html={md(t.detail)} />}
+          </span>
+        </label>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .mission { padding: clamp(1.1rem, 2.5vw, 1.6rem); margin-block: 2rem; border-color: color-mix(in srgb, var(--lab) 30%, var(--rule)); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .top .h3 { margin: 0.25rem 0 0; font-size: 1.1rem; }
+  .eyebrow.lab { color: var(--lab); }
+  .ring { position: relative; width: 3.6rem; height: 3.6rem; flex: none; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke: var(--bg-sunken); stroke-width: 3.5; }
+  .ring .fg { stroke: var(--lab); stroke-linecap: round; stroke-dasharray: calc(var(--p) * 1) 100; transition: stroke-dasharray 0.5s; }
+  .ring span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; }
+  .env { display: flex; gap: 0.8rem; margin-top: 1.1rem; padding: 0.85rem 1rem; border-radius: var(--r-sm); background: var(--bg-sunken); }
+  .env-ico { width: 2rem; height: 2rem; border-radius: 9px; display: grid; place-items: center; background: var(--lab-soft); color: var(--lab); flex: none; }
+  .env p { margin: 0.1rem 0 0; font-weight: 600; font-size: 0.9375rem; }
+  .env .note { font-weight: 400; color: var(--ink-2); font-size: 0.875rem; }
+  .env a { color: var(--ink); }
+  ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+  label { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.65rem 0.7rem; border-radius: var(--r-sm); cursor: pointer; transition: background 0.15s; }
+  label:hover { background: var(--bg-sunken); }
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .box { flex: none; width: 1.35rem; height: 1.35rem; border-radius: 7px; border: 1.75px solid var(--rule-strong); display: grid; place-items: center; margin-top: 0.1rem; transition: all 0.15s; }
+  .box svg { width: 0.85rem; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  input:checked + .box { background: var(--lab); border-color: var(--lab); }
+  input:checked + .box svg { opacity: 1; }
+  input:focus-visible + .box { outline: 2px solid var(--lab); outline-offset: 2px; }
+  .t { display: block; font-weight: 600; font-size: 0.9375rem; color: var(--ink); }
+  .d { display: block; font-size: 0.85rem; color: var(--ink-3); margin-top: 0.15rem; }
+  .t :global(code), .d :global(code) { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-sunken); padding: 0.05em 0.3em; border-radius: 5px; }
+  input:checked ~ .txt .t { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--lab); }
+</style>
+
+<script>
+  import { isTask, setTask } from '../lib/store';
+
+  document.querySelectorAll<HTMLElement>('[data-tasks]').forEach((root) => {
+    const id = root.dataset.id!;
+    const total = Number(root.dataset.total);
+    const ring = root.querySelector<HTMLElement>('[data-ring]')!;
+    const label = root.querySelector<HTMLElement>('[data-ring-label]')!;
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    const refresh = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      ring.style.setProperty('--p', String(Math.round((n / total) * 100)));
+      label.textContent = `${n}/${total}`;
+      document.dispatchEvent(new CustomEvent('mechops:tasks', { detail: { n, total } }));
+    };
+    boxes.forEach((b) => {
+      const i = Number(b.dataset.i);
+      b.checked = isTask(id, i);
+      b.addEventListener('change', () => { setTask(id, i, b.checked); refresh(); });
+    });
+    refresh();
+  });
+</script>

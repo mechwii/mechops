@@ -1,0 +1,233 @@
+---
+// Bloc-notes personnel attaché à une page (leçon, lab ou projet).
+// Sauvegarde automatique en local, synchronisée si le compte GitHub est relié.
+interface Props {
+  noteKey: string;
+  title: string;
+  template?: string;
+}
+const { noteKey, title, template = '' } = Astro.props;
+---
+
+<aside class="notes" data-notes data-key={noteKey} data-title={title} data-template={template} aria-label="Mes notes">
+  <div class="head">
+    <div class="who">
+      <span class="ico">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+      </span>
+      <div>
+        <strong>Mes notes</strong>
+        <span class="status" data-status>Enregistrement auto</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="seg" data-mode="edit" aria-pressed="true">Écrire</button>
+      <button type="button" class="seg" data-mode="preview" aria-pressed="false">Aperçu</button>
+      <button type="button" class="x" data-close aria-label="Fermer les notes">
+        <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="Insertion rapide">
+    <button type="button" data-insert="## " title="Titre">H</button>
+    <button type="button" data-insert="- [ ] " title="Case à cocher">☐</button>
+    <button type="button" data-insert="- " title="Liste">•</button>
+    <button type="button" data-wrap="`" title="Code en ligne">&lt;/&gt;</button>
+    <button type="button" data-insert={'```bash\n\n```'} data-offset="8" title="Bloc de code">{'{ }'}</button>
+    <button type="button" data-insert="> À retenir : " title="À retenir">!</button>
+    <button type="button" data-insert="❓ Question : " title="Question à creuser">?</button>
+    <span class="spacer"></span>
+    <button type="button" data-copy title="Copier en Markdown">Copier</button>
+    <button type="button" data-download title="Télécharger en .md">.md</button>
+  </div>
+
+  <div class="body">
+    <textarea data-text spellcheck="true" placeholder="Prends tes notes ici : définitions, commandes clés, erreurs rencontrées, questions…&#10;&#10;Markdown accepté. Tout est enregistré automatiquement."></textarea>
+    <div class="preview prose-mini" data-preview hidden></div>
+  </div>
+
+  <div class="foot">
+    <span data-count>0 mot</span>
+    <span class="kbd-hint"><span class="kbd">N</span> ouvrir/fermer</span>
+  </div>
+</aside>
+
+<button class="notes-fab" type="button" data-notes-fab aria-label="Ouvrir mes notes">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+  <span>Notes</span>
+  <i data-fab-dot hidden></i>
+</button>
+
+<style>
+  .notes {
+    display: flex; flex-direction: column; height: 100%;
+    background: var(--bg-raised); border: 1px solid var(--rule); border-radius: var(--r-lg);
+    box-shadow: var(--shadow-md); overflow: hidden;
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.9rem 0.9rem 0.7rem 1rem; }
+  .who { display: flex; align-items: center; gap: 0.65rem; }
+  .who strong { display: block; font-size: 0.9375rem; line-height: 1.2; }
+  .ico { width: 2.1rem; height: 2.1rem; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-deep); }
+  [data-theme='dark'] .ico { color: var(--accent); }
+  .status { font-size: 0.75rem; color: var(--ink-3); }
+  .status[data-s='saved'] { color: var(--ok); }
+  .actions { display: flex; align-items: center; gap: 0.2rem; background: var(--bg-sunken); padding: 0.2rem; border-radius: var(--r-pill); }
+  .seg { border: 0; background: transparent; padding: 0.3rem 0.65rem; border-radius: var(--r-pill); font-size: 0.75rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+  .seg[aria-pressed='true'] { background: var(--bg-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .x { display: none; border: 0; background: transparent; width: 1.8rem; height: 1.8rem; border-radius: 50%; cursor: pointer; color: var(--ink-2); place-items: center; }
+  .toolbar { display: flex; gap: 0.25rem; padding: 0.45rem 0.8rem; border-block: 1px solid var(--rule); align-items: center; flex-wrap: wrap; }
+  .toolbar button {
+    border: 1px solid transparent; background: transparent; height: 1.8rem; min-width: 1.8rem; padding: 0 0.4rem;
+    border-radius: 8px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-2); cursor: pointer;
+  }
+  .toolbar button:hover { background: var(--bg-sunken); color: var(--ink); }
+  .spacer { flex: 1; }
+  .body { flex: 1; min-height: 0; position: relative; }
+  textarea {
+    width: 100%; height: 100%; resize: none; border: 0; outline: none; background: transparent;
+    padding: 1rem 1.1rem; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.75; color: var(--ink);
+  }
+  textarea::placeholder { color: var(--ink-3); }
+  .preview { position: absolute; inset: 0; overflow-y: auto; padding: 1rem 1.2rem; font-size: 0.9rem; line-height: 1.65; color: var(--ink-2); }
+  .preview :global(h3), .preview :global(h4), .preview :global(h5) { color: var(--ink); margin: 1em 0 0.4em; font-size: 1rem; }
+  .preview :global(p) { margin: 0.5em 0; }
+  .preview :global(ul), .preview :global(ol) { padding-left: 1.2em; margin: 0.5em 0; }
+  .preview :global(ul.tasks) { list-style: none; padding-left: 0; }
+  .preview :global(ul.tasks li)::before { content: '○ '; color: var(--ink-3); }
+  .preview :global(ul.tasks li[data-done='true'])::before { content: '● '; color: var(--accent); }
+  .preview :global(code) { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-sunken); padding: 0.1em 0.3em; border-radius: 5px; }
+  .preview :global(pre) { background: var(--bg-sunken); padding: 0.75rem; border-radius: 10px; overflow-x: auto; }
+  .preview :global(pre code) { background: none; padding: 0; }
+  .preview :global(blockquote) { margin: 0.6em 0; padding: 0.5rem 0.8rem; border-radius: 10px; background: var(--accent-soft); color: var(--ink); }
+  .foot { display: flex; justify-content: space-between; padding: 0.55rem 1rem; border-top: 1px solid var(--rule); font-size: 0.75rem; color: var(--ink-3); }
+
+  .notes-fab {
+    position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60; display: none; align-items: center; gap: 0.5rem;
+    height: 3rem; padding: 0 1.2rem; border-radius: var(--r-pill); border: 0; cursor: pointer;
+    background: var(--ink); color: var(--bg); font-weight: 650; box-shadow: 0 16px 32px -12px rgba(0,0,0,0.45);
+  }
+  .notes-fab i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); }
+
+  @media (max-width: 1279px) {
+    .notes {
+      position: fixed; z-index: 70; right: 0.75rem; top: calc(var(--header-h) + 0.5rem); bottom: 0.75rem;
+      width: min(440px, calc(100vw - 1.5rem)); height: auto;
+      transform: translateX(calc(100% + 1rem)); transition: transform 0.25s cubic-bezier(.2,.7,.2,1);
+    }
+    .notes.open { transform: none; }
+    .x { display: grid; }
+    .notes-fab { display: inline-flex; }
+  }
+</style>
+
+<script>
+  import { getNote, setNote } from '../lib/store';
+  import { renderMarkdown } from '../lib/md';
+
+  const panel = document.querySelector<HTMLElement>('[data-notes]');
+  if (panel) {
+    const key = panel.dataset.key!;
+    const ta = panel.querySelector<HTMLTextAreaElement>('[data-text]')!;
+    const preview = panel.querySelector<HTMLElement>('[data-preview]')!;
+    const status = panel.querySelector<HTMLElement>('[data-status]')!;
+    const count = panel.querySelector<HTMLElement>('[data-count]')!;
+    const fab = document.querySelector<HTMLButtonElement>('[data-notes-fab]');
+    const fabDot = document.querySelector<HTMLElement>('[data-fab-dot]');
+
+    ta.value = getNote(key);
+    const refreshCount = () => {
+      const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+      count.textContent = `${n} mot${n > 1 ? 's' : ''}`;
+      if (fabDot) fabDot.hidden = n === 0;
+    };
+    refreshCount();
+
+    let t: number | undefined;
+    const save = () => {
+      setNote(key, ta.value);
+      status.textContent = `Enregistré · ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+      status.dataset.s = 'saved';
+    };
+    ta.addEventListener('input', () => {
+      status.textContent = 'Modification…';
+      status.dataset.s = '';
+      refreshCount();
+      clearTimeout(t);
+      t = window.setTimeout(save, 500);
+    });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 's' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end');
+      }
+    });
+
+    const insert = (text: string, offset?: number) => {
+      ta.focus();
+      const start = ta.selectionStart;
+      const atLineStart = start === 0 || ta.value[start - 1] === '\n';
+      const value = (atLineStart || text.startsWith('`') ? '' : '\n') + text;
+      ta.setRangeText(value, start, ta.selectionEnd, 'end');
+      if (offset !== undefined) ta.selectionStart = ta.selectionEnd = start + (value.length - text.length) + offset;
+      ta.dispatchEvent(new Event('input'));
+    };
+    panel.querySelectorAll<HTMLButtonElement>('[data-insert]').forEach((b) =>
+      b.addEventListener('click', () => insert(b.dataset.insert!, b.dataset.offset ? Number(b.dataset.offset) : undefined)),
+    );
+    panel.querySelectorAll<HTMLButtonElement>('[data-wrap]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const w = b.dataset.wrap!;
+        const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd) || 'code';
+        ta.focus();
+        ta.setRangeText(`${w}${sel}${w}`, ta.selectionStart, ta.selectionEnd, 'end');
+        ta.dispatchEvent(new Event('input'));
+      }),
+    );
+
+    const header = () => `# ${panel.dataset.title}\n\n_Notes MechOps — ${location.href}_\n\n`;
+    panel.querySelector('[data-copy]')?.addEventListener('click', async (e) => {
+      await navigator.clipboard.writeText(header() + ta.value);
+      (e.currentTarget as HTMLButtonElement).textContent = 'Copié ✓';
+      setTimeout(() => ((e.target as HTMLButtonElement).textContent = 'Copier'), 1400);
+    });
+    panel.querySelector('[data-download]')?.addEventListener('click', () => {
+      const blob = new Blob([header() + ta.value], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${key.replace(/[^a-z0-9-]+/gi, '_')}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    panel.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const isPreview = b.dataset.mode === 'preview';
+        panel.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        preview.hidden = !isPreview;
+        ta.hidden = isPreview;
+        if (isPreview) preview.innerHTML = ta.value.trim() ? renderMarkdown(ta.value) : '<p>Rien pour l’instant.</p>';
+      }),
+    );
+
+    const toggle = (force?: boolean) => {
+      const open = panel.classList.toggle('open', force);
+      if (open) ta.focus();
+    };
+    fab?.addEventListener('click', () => toggle(true));
+    panel.querySelector('[data-close]')?.addEventListener('click', () => toggle(false));
+    document.addEventListener('keydown', (e) => {
+      const el = e.target as HTMLElement;
+      if (/INPUT|TEXTAREA/.test(el.tagName) || el.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) {
+        if (e.key === 'Escape' && el === ta) { toggle(false); ta.blur(); }
+        return;
+      }
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        if (matchMedia('(max-width: 1279px)').matches) toggle();
+        else ta.focus();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { resources } from '../data/resources';
+import { tracks } from '../data/curriculum';
+---
+
+<Base title="Ressources" description="Les meilleures ressources gratuites pour se former au DevOps : documentation, livres, labs, vidéos et communautés.">
+  <section class="wrap head rise">
+    <span class="eyebrow">Bibliothèque</span>
+    <h1 class="h1">Les meilleures sources, <span class="grad">toutes gratuites.</span></h1>
+    <p class="lead">Une sélection courte et exigeante. Chaque module renvoie déjà vers les pages précises ; ici, tu retrouves les incontournables pour aller plus loin.</p>
+  </section>
+
+  <section class="wrap">
+    {resources.map((g) => (
+      <div class="group reveal">
+        <h2 class="h2">{g.title}</h2>
+        <div class="grid">
+          {g.items.map((r) => (
+            <a class="res card card-hover" href={r.url} target="_blank" rel="noopener">
+              <div class="top">
+                <strong>{r.title}</strong>
+                <span class="chip">{r.lang.toUpperCase()}</span>
+              </div>
+              <p>{r.note}</p>
+              <span class="host mono">{new URL(r.url).hostname.replace('www.', '')} ↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+
+    <div class="group reveal">
+      <h2 class="h2">Approfondir chaque piste avec Stéphane Robert</h2>
+      <div class="deep">
+        {tracks.flatMap((t) => t.deepDive.map((d) => ({ t, d }))).map(({ t, d }) => (
+          <a class="chip" href={d.url} target="_blank" rel="noopener"><span class="mono">{t.code}</span> {d.title}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(2.5rem, 6vw, 4rem) 1rem; max-width: 860px; }
+  .head .h1 { margin: 0.7rem 0 0.8rem; }
+  .group { margin-top: 3.5rem; }
+  .group .h2 { font-size: 1.6rem; margin-bottom: 1.25rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.9rem; }
+  .res { padding: 1.25rem; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 0.5rem; }
+  .top { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; }
+  .res p { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+  .host { margin-top: auto; font-size: 0.72rem; color: var(--accent-deep); }
+  [data-theme='dark'] .host { color: var(--accent); }
+  .deep { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .deep a { text-decoration: none; height: 2.2rem; }
+  .deep a:hover { border-color: var(--accent); }
+  .deep .mono { color: var(--accent-deep); font-size: 0.7rem; }
+</style>
