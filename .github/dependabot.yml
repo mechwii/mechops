@@ -8,6 +8,8 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: [version-update:semver-major]
+      - dependency-name: astro
+        versions: ['>=7.4.14']
   - package-ecosystem: pip
     directory: /workspace/relay
     schedule: { interval: monthly }
