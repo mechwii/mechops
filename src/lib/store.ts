@@ -7,6 +7,7 @@ export type Note = { text: string; ts: number };
 export type QuizResult = { score: number; total: number; ts: number };
 export type ProjectStatus = 'todo' | 'doing' | 'done';
 export type Project = { status: ProjectStatus; repo: string; ts: number };
+export type Pref = { v: string; ts: number };
 
 export type State = {
   v: 1;
@@ -17,12 +18,13 @@ export type State = {
   projects: Record<string, Project>;
   visits: Record<string, number>;
   log: Record<string, number>;
+  prefs: Record<string, Pref>;
 };
 
 const KEY = 'mechops:v1';
 const EVENT = 'mechops:change';
 
-const empty = (): State => ({ v: 1, done: {}, tasks: {}, quiz: {}, notes: {}, projects: {}, visits: {}, log: {} });
+const empty = (): State => ({ v: 1, done: {}, tasks: {}, quiz: {}, notes: {}, projects: {}, visits: {}, log: {}, prefs: {} });
 
 let cache: State | null = null;
 
@@ -129,6 +131,16 @@ export function setProject(id: string, patch: Partial<Omit<Project, 'ts'>>) {
   save(s, 'project');
 }
 
+// ── Préférences (synchronisées) ─────────────────────
+
+export const getPref = (key: string, fallback = '') => load().prefs?.[key]?.v ?? fallback;
+
+export function setPref(key: string, v: string) {
+  const s = load();
+  s.prefs = { ...(s.prefs ?? {}), [key]: { v, ts: Date.now() } };
+  save(s, 'pref');
+}
+
 // ── Import / export / fusion ───────────────────────────
 
 export function exportState(): State {
@@ -157,6 +169,7 @@ export function merge(a: State, b: Partial<State>): State {
     projects: mergeTs(a.projects, b.projects ?? {}),
     visits: mergeMax(a.visits, b.visits ?? {}),
     log: mergeMax(a.log, b.log ?? {}),
+    prefs: mergeTs(a.prefs ?? {}, b.prefs ?? {}),
   };
 }
 

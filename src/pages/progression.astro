@@ -35,6 +35,28 @@ import { href } from '../lib/paths';
       </div>
     </div>
 
+
+    <div class="avatar panel" data-avatar>
+      <div class="av-stage">
+        <div class="av-svg" data-av-svg></div>
+        <span class="av-tag" data-av-tag hidden>aperçu du futur</span>
+        <div class="av-levelup" data-av-levelup hidden><strong>Niveau supérieur</strong><span data-av-levelup-name></span></div>
+      </div>
+      <div class="av-side">
+        <span class="eyebrow">Ton avatar · palier <span data-av-num>1</span>/7</span>
+        <p class="av-name" data-av-name>…</p>
+        <p class="av-cap" data-av-cap></p>
+        <div class="av-steps" data-av-steps></div>
+        <p class="av-next" data-av-next></p>
+        <label class="av-scrub">
+          <span>Voir le futur</span>
+          <input type="range" min="0" max="6" step="1" value="0" data-av-range aria-label="Prévisualiser les paliers" />
+        </label>
+        <p class="av-pick">Choisis ton délire</p>
+        <div class="av-themes" role="radiogroup" aria-label="Thème de l’avatar" data-av-themes></div>
+      </div>
+    </div>
+
     <div class="card block">
       <div class="block-head">
         <div>
@@ -116,13 +138,59 @@ import { href } from '../lib/paths';
   .recent :global(a), .repos :global(a) { color: var(--ink); text-decoration: none; display: flex; justify-content: space-between; gap: 0.75rem; }
   .recent :global(span), .repos :global(span) { color: var(--ink-3); font-size: 0.78rem; white-space: nowrap; }
   .empty { color: var(--ink-3); font-size: 0.875rem; }
+  .avatar { margin-top: 1rem; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; padding: 1.75rem; position: relative; overflow: hidden; }
+  .avatar::before { content: ''; position: absolute; left: -80px; top: -120px; width: 420px; height: 420px; background: radial-gradient(closest-side, rgba(52, 211, 153, 0.16), transparent); pointer-events: none; }
+  .av-stage { position: relative; border-radius: 22px; background: linear-gradient(180deg, #13221d, #0a1210); border: 1px solid rgba(255,255,255,0.06); overflow: hidden; aspect-ratio: 4 / 3; }
+  .av-svg, .av-svg :global(svg) { width: 100%; height: 100%; display: block; }
+  .av-svg :global(svg) { transition: opacity .25s; }
+  .av-tag { position: absolute; top: 0.8rem; left: 0.8rem; font-family: var(--font-mono); font-size: 0.7rem; padding: 0.25rem 0.6rem; border-radius: var(--r-pill); background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+  .av-levelup { position: absolute; inset: auto 0.8rem 0.8rem; display: flex; gap: 0.6rem; align-items: center; justify-content: center; padding: 0.6rem 1rem; border-radius: 14px; background: linear-gradient(135deg, #059669, #34d399); color: #04110d; font-size: 0.9rem; animation: av-pop .7s cubic-bezier(.2, 1.6, .4, 1) both; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4); }
+  .av-levelup strong { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em; }
+  .av-side { position: relative; z-index: 1; display: flex; flex-direction: column; }
+  .av-side .eyebrow { color: #6ee7b7; }
+  .av-name { font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -0.035em; margin: 0.35rem 0 0.4rem; line-height: 1.1; }
+  .av-cap { margin: 0; color: var(--panel-ink-2); font-size: 0.95rem; min-height: 2.9em; }
+  .av-steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 1.2rem 0 0.7rem; }
+  .av-steps :global(button) { height: 8px; border-radius: 99px; border: 0; padding: 0; background: rgba(255,255,255,0.09); cursor: pointer; transition: background .2s, transform .2s; }
+  .av-steps :global(button.on) { background: linear-gradient(90deg, #059669, #34d399); }
+  .av-steps :global(button.view) { transform: scaleY(1.7); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.6); }
+  .av-next { margin: 0; font-size: 0.82rem; color: var(--panel-ink-2); }
+  .av-next :global(b) { color: var(--panel-ink); }
+  .av-scrub { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; font-size: 0.78rem; color: var(--panel-ink-2); font-family: var(--font-mono); }
+  .av-scrub input { flex: 1; accent-color: #fbbf24; }
+  .av-pick { margin: 1.3rem 0 0.6rem; font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--panel-ink-2); }
+  .av-themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+  .av-themes :global(button) { border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: var(--panel-ink); border-radius: 14px; padding: 0.35rem 0.35rem 0.5rem; cursor: pointer; display: grid; gap: 0.3rem; text-align: center; font: inherit; font-size: 0.72rem; font-weight: 600; transition: border-color .2s, background .2s, transform .2s; }
+  .av-themes :global(button:hover) { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.4); }
+  .av-themes :global(button[aria-checked='true']) { border-color: #34d399; background: rgba(52, 211, 153, 0.1); box-shadow: 0 0 0 1px #34d399 inset; }
+  .av-themes :global(svg) { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; background: #0d1915; display: block; }
+  .av-svg :global(.av-blink) { animation: av-blink 1.6s steps(2, jump-none) infinite; }
+  .av-svg :global(.av-steam) { animation: av-steam 2.6s ease-in-out infinite; transform-box: fill-box; }
+  .av-svg :global(.av-twinkle) { animation: av-twinkle 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .av-svg :global(.av-pulse) { animation: av-pulse 3s ease-in-out infinite; }
+  .av-svg :global(.av-spin) { animation: av-spin 1.2s linear infinite; }
+  .av-svg :global(.av-drip) { animation: av-drip 1.8s ease-in infinite; transform-box: fill-box; }
+  .av-svg :global(.av-flow) { animation: av-flow 1s linear infinite; }
+  .av-svg :global(.av-neon) { filter: drop-shadow(0 0 4px #f472b6); animation: av-pulse 2.4s ease-in-out infinite; }
+  @keyframes av-blink { 50% { opacity: 0.15; } }
+  @keyframes av-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: .6; } 100% { opacity: 0; transform: translateY(-10px); } }
+  @keyframes av-twinkle { 0%, 100% { opacity: .3; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.1); } }
+  @keyframes av-pulse { 50% { opacity: .55; } }
+  @keyframes av-spin { to { transform: rotate(360deg); } }
+  @keyframes av-drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+  @keyframes av-flow { to { stroke-dashoffset: -22; } }
+  @keyframes av-pop { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+  @media (prefers-reduced-motion: reduce) { .av-svg :global(*) { animation: none !important; } }
+  @media (max-width: 1000px) { .avatar { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .av-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 1000px) { .top, .cols { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .kpis { grid-template-columns: 1fr 1fr; } .rank { flex-direction: column; align-items: flex-start; } }
 </style>
 
 <script>
   import { catalog } from '../lib/catalog';
-  import { load, streak } from '../lib/store';
+  import { load, streak, getPref, setPref } from '../lib/store';
+  import { THEMES, STAGE_XP, stageFor, themeById, svg } from '../lib/avatars';
   import { moduleHref, trackHref, projectHref } from '../lib/paths';
   import { user } from '../lib/sync';
 
@@ -176,6 +244,54 @@ import { href } from '../lib/paths';
     $('[data-xp]').textContent = String(xp);
     $('[data-next-xp]').textContent = nextR ? String(nextR.xp) : 'max';
     $('[data-xp-bar]').style.setProperty('--p', `${nextR ? ((xp - RANKS[r].xp) / (nextR.xp - RANKS[r].xp)) * 100 : 100}%`);
+
+
+    // Avatar de progression
+    const stage = stageFor(xp);
+    const avSvg = $('[data-av-svg]');
+    const range = document.querySelector<HTMLInputElement>('[data-av-range]')!;
+    const steps = $('[data-av-steps]');
+    let theme = themeById(getPref('avatar', 'salle'));
+    let view = stage;
+    range.value = String(stage);
+    const renderAvatar = () => {
+      avSvg.innerHTML = svg(theme, view);
+      const st = theme.stages[view];
+      $('[data-av-name]').textContent = st.name;
+      $('[data-av-cap]').textContent = st.caption;
+      $('[data-av-num]').textContent = String(view + 1);
+      $('[data-av-tag]').hidden = view <= stage;
+      steps.innerHTML = theme.stages.map((x, i) => `<button type="button" data-i="${i}" class="${i <= stage ? 'on' : ''}${i === view ? ' view' : ''}" title="${esc(x.name)} · ${STAGE_XP[i]} XP" aria-label="Palier ${i + 1} : ${esc(x.name)}"></button>`).join('');
+      const nx = STAGE_XP[stage + 1];
+      $('[data-av-next]').innerHTML = nx === undefined
+        ? 'Palier maximum atteint. Tu es officiellement une légende.'
+        : `Prochain palier : <b>${esc(theme.stages[stage + 1].name)}</b> à ${nx} XP, encore <b>${nx - xp} XP</b>. Leçon +10, lab +30, quiz réussi +5, projet livré +150.`;
+      document.querySelectorAll<HTMLButtonElement>('[data-av-themes] button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.id === theme.id)));
+    };
+    $('[data-av-themes]').innerHTML = THEMES.map((t) => `<button type="button" role="radio" data-id="${t.id}" title="${esc(t.tagline)}">${svg(t, stage)}<span>${esc(t.name)}</span></button>`).join('');
+    $('[data-av-themes]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-id]');
+      if (!b) return;
+      theme = themeById(b.dataset.id!);
+      setPref('avatar', theme.id);
+      renderAvatar();
+    });
+    range.addEventListener('input', () => { view = Number(range.value); renderAvatar(); });
+    steps.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-i]');
+      if (!b) return;
+      view = Number(b.dataset.i); range.value = String(view); renderAvatar();
+    });
+    renderAvatar();
+    const SEEN = 'mechops:avatar-stage';
+    const seen = Number(localStorage.getItem(SEEN) ?? '0');
+    if (stage > seen) {
+      const lu = $('[data-av-levelup]');
+      $('[data-av-levelup-name]').textContent = theme.stages[stage].name;
+      lu.hidden = false;
+      setTimeout(() => { lu.hidden = true; }, 6000);
+    }
+    localStorage.setItem(SEEN, String(stage));
 
     const next = c.modules.find((m) => !isDone(m.id));
     if (next) ($('[data-continue]') as HTMLAnchorElement).href = moduleHref(next.id);

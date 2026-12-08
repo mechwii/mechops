@@ -122,3 +122,8 @@ du sujet (numérotés à la suite des existants). Ils suivent le même format.
 
 Règles inchangées : français, tutoiement, aucun emoji, rédaction originale, commandes réelles et vérifiées,
 labs gratuits, `node scripts/check-content.mjs src/content/modules/<piste>` à 0 erreur.
+
+**Autosuffisance** : l'apprenant doit pouvoir maîtriser chaque sujet sans quitter MechOps. Tout ce qu'il faut
+(concepts, fonctionnement interne, commandes complètes, fichiers de config entiers, déroulé de lab de bout en bout,
+solutions) est dans le module. Les sources servent à aller plus loin, jamais à « aller lire X pour comprendre Y ».
+Viser le niveau du top 1 % des ingénieurs DevOps.
