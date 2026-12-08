@@ -1,0 +1,8 @@
+# Les leçons contiennent volontairement des identifiants de démonstration
+# (Grafana admin/prom-operator, exemples Ansible Vault). Ce ne sont pas des secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Contenu pédagogique : identifiants d'exemple"
+paths = ['''^src/content/modules/.*\.md$''']
