@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import { modulesByTrack, minutes } from '../../lib/content';
+import { phases, tracks } from '../../data/curriculum';
+import { trackHref } from '../../lib/paths';
+
+const byTrack = await modulesByTrack();
+const total = [...byTrack.values()].flat().length;
+---
+
+<Base title="Le parcours" description="Le programme complet de MechOps : 10 phases et 17 pistes, des fondamentaux Linux au platform engineering.">
+  <section class="wrap head rise">
+    <span class="eyebrow">Programme complet</span>
+    <h1 class="h1">Le parcours, <span class="grad">phase par phase.</span></h1>
+    <p class="lead">
+      {total} modules répartis en 10 phases. Commence par la phase 00, puis avance dans l’ordre. Chaque piste se termine
+      par un lab de synthèse, et chaque phase par un projet à publier sur ton GitHub.
+    </p>
+    <div class="legend">
+      <span><span class="dot"></span> À faire</span>
+      <span><span class="dot" data-state="started"></span> Commencé</span>
+      <span><span class="dot" data-state="done"></span> Terminé</span>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <ol class="timeline">
+      {phases.map((p) => (
+        <li class="phase reveal">
+          <div class="marker">
+            <span class="num">{p.num}</span>
+          </div>
+          <div class="content">
+            <div class="phase-head">
+              <h2 class="h2">{p.title}</h2>
+              <p>{p.tagline}</p>
+            </div>
+            <div class="tracks">
+              {tracks.filter((t) => t.phase === p.id).map((t) => {
+                const mods = byTrack.get(t.id) ?? [];
+                const labs = mods.filter((m) => m.data.kind === 'lab').length;
+                const dur = mods.reduce((s, m) => s + m.data.duration, 0);
+                return (
+                  <a class="track card card-hover" href={trackHref(t.id)} data-track={t.id} data-ids={mods.map((m) => m.id).join(',')}>
+                    <div class="t-top">
+                      <span class="code mono">{t.code}</span>
+                      <span class="pct mono" data-pct>0%</span>
+                    </div>
+                    <h3 class="h3">{t.title}</h3>
+                    <p>{t.summary}</p>
+                    <div class="t-meta">
+                      <span>{mods.length - labs} leçons</span>
+                      <span>{labs} labs</span>
+                      <span>{minutes(dur)}</span>
+                    </div>
+                    <div class="dots">
+                      {mods.map((m) => <span class="dot" data-mod={m.id} title={m.data.title}></span>)}
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(2.5rem, 6vw, 4.5rem) 2.5rem; max-width: 900px; }
+  .head .h1 { margin: 0.8rem 0 1rem; }
+  .legend { display: flex; gap: 1.25rem; margin-top: 1.5rem; font-size: 0.85rem; color: var(--ink-3); }
+  .legend span { display: inline-flex; gap: 0.45rem; align-items: center; }
+  .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 1.75rem; top: 1rem; bottom: 1rem; width: 2px; background: linear-gradient(var(--accent), var(--rule) 30%, var(--rule)); }
+  .phase { display: grid; grid-template-columns: 3.5rem 1fr; gap: clamp(1rem, 3vw, 2.5rem); padding-bottom: 3.5rem; position: relative; }
+  .marker { display: flex; justify-content: center; }
+  .num {
+    width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; z-index: 1;
+    background: var(--bg-raised); border: 2px solid var(--rule-strong); font-weight: 800; letter-spacing: -0.03em;
+    box-shadow: 0 0 0 6px var(--bg);
+  }
+  .phase:first-child .num { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .phase-head { margin-bottom: 1.25rem; padding-top: 0.5rem; }
+  .phase-head p { margin: 0.35rem 0 0; color: var(--ink-2); }
+  .tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+  .track { padding: 1.35rem; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 0.55rem; }
+  .t-top { display: flex; justify-content: space-between; }
+  .code { padding: 0.2rem 0.55rem; border-radius: 7px; background: var(--ink); color: var(--bg); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; }
+  .pct { color: var(--ink-3); font-size: 0.75rem; }
+  .track p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+  .t-meta { display: flex; gap: 0.9rem; font-size: 0.8rem; color: var(--ink-3); margin-top: 0.25rem; }
+  .dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 0.8rem; }
+  .dots .dot { width: 0.6rem; height: 0.6rem; }
+  @media (max-width: 640px) {
+    .timeline::before { left: 1.25rem; }
+    .phase { grid-template-columns: 2.5rem 1fr; }
+    .num { width: 2.5rem; height: 2.5rem; font-size: 0.85rem; }
+  }
+</style>
+
+<script>
+  import { load } from '../../lib/store';
+  const s = load();
+  document.querySelectorAll<HTMLElement>('[data-track]').forEach((card) => {
+    const ids = (card.dataset.ids ?? '').split(',').filter(Boolean);
+    let done = 0;
+    ids.forEach((id) => {
+      const dot = card.querySelector<HTMLElement>(`[data-mod="${id}"]`);
+      if (s.done[id]?.v) { done++; if (dot) dot.dataset.state = 'done'; }
+      else if (s.visits[id] && dot) dot.dataset.state = 'started';
+    });
+    const pct = ids.length ? Math.round((done / ids.length) * 100) : 0;
+    card.querySelector('[data-pct]')!.textContent = `${pct}%`;
+  });
+</script>

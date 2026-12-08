@@ -1,0 +1,173 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { modulesByTrack, minutes, allProjects } from '../../../lib/content';
+import { levels, phaseById, tracks } from '../../../data/curriculum';
+import { href, moduleHref, projectHref, trackHref } from '../../../lib/paths';
+
+export async function getStaticPaths() {
+  return tracks.map((t) => ({ params: { track: t.id }, props: { track: t } }));
+}
+
+const { track } = Astro.props;
+const byTrack = await modulesByTrack();
+const mods = byTrack.get(track.id) ?? [];
+const phase = phaseById[track.phase];
+const labs = mods.filter((m) => m.data.kind === 'lab').length;
+const dur = mods.reduce((s, m) => s + m.data.duration, 0);
+const projects = (await allProjects()).filter((p) => p.data.tracks.includes(track.id));
+const i = tracks.findIndex((t) => t.id === track.id);
+const nextTrack = tracks[i + 1];
+---
+
+<Base title={track.title} description={track.summary}>
+  <section class="wrap hero">
+    <div class="rise">
+      <a class="back" href={href('/parcours/')}>← Tout le parcours</a>
+      <div class="meta">
+        <span class="chip chip-dark">{track.code}</span>
+        <span class="chip">Phase {phase.num} · {phase.title}</span>
+      </div>
+      <h1 class="h1">{track.title}</h1>
+      <p class="lead">{track.summary}</p>
+      <div class="ctas">
+        {mods[0] && <a class="btn btn-primary" href={moduleHref(mods[0].id)} data-start data-ids={mods.map((m) => m.id).join(',')}><span data-start-label>Commencer la piste</span> →</a>}
+      </div>
+    </div>
+    <aside class="summary card rise" style="animation-delay:0.1s">
+      <div class="ring-wrap">
+        <div class="ring" data-ring style="--p:0">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" /><circle class="fg" cx="18" cy="18" r="15.5" pathLength="100" /></svg>
+          <div><strong data-pct>0%</strong><span data-count>0/{mods.length}</span></div>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Leçons</dt><dd>{mods.length - labs}</dd></div>
+        <div><dt>Labs</dt><dd>{labs}</dd></div>
+        <div><dt>Durée</dt><dd>{minutes(dur)}</dd></div>
+      </dl>
+      <p class="eyebrow">Tu sauras</p>
+      <ul class="outcomes">{track.outcomes.map((o) => <li>{o}</li>)}</ul>
+    </aside>
+  </section>
+
+  <section class="wrap">
+    <ol class="list">
+      {mods.map((m, idx) => (
+        <li class="reveal">
+          <a class={`row card card-hover ${m.data.kind}`} href={moduleHref(m.id)} data-row={m.id}>
+            <span class="idx mono">{String(idx + 1).padStart(2, '0')}</span>
+            <span class="dot" data-mod={m.id}></span>
+            <span class="body">
+              <span class="title">{m.data.title}</span>
+              <span class="desc">{m.data.description}</span>
+            </span>
+            <span class="tags">
+              <span class={`chip ${m.data.kind === 'lab' ? 'chip-lab' : ''}`}>{m.data.kind === 'lab' ? 'Lab' : 'Leçon'}</span>
+              <span class="chip">{levels[m.data.level]}</span>
+              <span class="mono time">{minutes(m.data.duration)}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap after">
+    <div class="deep card">
+      <p class="eyebrow">Approfondir avec Stéphane Robert</p>
+      <div class="links">
+        {track.deepDive.map((d) => <a class="btn btn-ghost btn-sm" href={d.url} target="_blank" rel="noopener">{d.title} ↗</a>)}
+      </div>
+    </div>
+    {projects.length > 0 && (
+      <div class="proj">
+        <p class="eyebrow">Projets liés</p>
+        {projects.map((p) => (
+          <a class="card card-hover pcard" href={projectHref(p.id)}>
+            <strong>{p.data.title}</strong>
+            <span>{p.data.duration} · {levels[p.data.level]}</span>
+          </a>
+        ))}
+      </div>
+    )}
+    {nextTrack && (
+      <a class="next panel" href={trackHref(nextTrack.id)}>
+        <span class="eyebrow">Piste suivante</span>
+        <strong>{nextTrack.title} →</strong>
+      </a>
+    )}
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1fr 360px; gap: 3rem; align-items: start; padding-block: clamp(2rem, 5vw, 4rem) 2.5rem; }
+  .back { font-size: 0.875rem; color: var(--ink-3); text-decoration: none; }
+  .meta { display: flex; gap: 0.4rem; margin: 1.25rem 0 1rem; }
+  .lead { margin: 1rem 0 1.75rem; }
+  .summary { padding: 1.5rem; }
+  .ring-wrap { display: flex; justify-content: center; margin-bottom: 1rem; }
+  .ring { position: relative; width: 8rem; height: 8rem; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke: var(--bg-sunken); stroke-width: 3; }
+  .ring .fg { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: calc(var(--p) * 1) 100; transition: stroke-dasharray 0.8s; }
+  .ring div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring strong { font-size: 1.75rem; letter-spacing: -0.03em; }
+  .ring span { font-size: 0.75rem; color: var(--ink-3); }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 1.25rem; padding-block: 1rem; border-block: 1px solid var(--rule); text-align: center; }
+  dt { font-size: 0.75rem; color: var(--ink-3); }
+  dd { margin: 0; font-weight: 750; }
+  .outcomes { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.875rem; color: var(--ink-2); display: grid; gap: 0.35rem; }
+  .outcomes li::marker { color: var(--accent); }
+
+  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .row { display: grid; grid-template-columns: 2rem auto 1fr auto; gap: 1rem; align-items: center; padding: 1rem 1.25rem; text-decoration: none; color: var(--ink); }
+  .row.lab { border-left: 3px solid var(--lab); }
+  .idx { color: var(--ink-3); font-size: 0.8rem; }
+  .body { display: grid; gap: 0.2rem; min-width: 0; }
+  .title { font-weight: 650; }
+  .desc { font-size: 0.85rem; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tags { display: flex; gap: 0.35rem; align-items: center; }
+  .time { color: var(--ink-3); font-size: 0.75rem; min-width: 4.5rem; text-align: right; }
+
+  .after { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
+  .deep { padding: 1.4rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+  .proj { display: grid; gap: 0.5rem; align-content: start; }
+  .pcard { padding: 1rem 1.2rem; text-decoration: none; color: var(--ink); display: grid; gap: 0.2rem; }
+  .pcard span { font-size: 0.8rem; color: var(--ink-3); }
+  .next { grid-column: 1 / -1; padding: 1.5rem 1.75rem; text-decoration: none; display: flex; justify-content: space-between; align-items: center; }
+  .next .eyebrow { color: #6ee7b7; }
+  .next strong { font-size: 1.25rem; color: var(--panel-ink); }
+  @media (max-width: 960px) {
+    .hero, .after { grid-template-columns: 1fr; }
+    .row { grid-template-columns: auto 1fr; }
+    .idx, .tags .chip:nth-child(2) { display: none; }
+    .tags { grid-column: 2; }
+    .desc { white-space: normal; }
+  }
+</style>
+
+<script>
+  import { load } from '../../../lib/store';
+  import { moduleHref } from '../../../lib/paths';
+  const s = load();
+  const start = document.querySelector<HTMLAnchorElement>('[data-start]');
+  const ids = (start?.dataset.ids ?? '').split(',').filter(Boolean);
+  let done = 0;
+  ids.forEach((id) => {
+    const dot = document.querySelector<HTMLElement>(`[data-mod="${id}"]`);
+    if (s.done[id]?.v) { done++; if (dot) dot.dataset.state = 'done'; }
+    else if (s.visits[id] && dot) dot.dataset.state = 'started';
+  });
+  const pct = ids.length ? Math.round((done / ids.length) * 100) : 0;
+  document.querySelector<HTMLElement>('[data-ring]')?.style.setProperty('--p', String(pct));
+  document.querySelector('[data-pct]')!.textContent = `${pct}%`;
+  document.querySelector('[data-count]')!.textContent = `${done}/${ids.length} modules`;
+  const next = ids.find((id) => !s.done[id]?.v);
+  if (start && next && done > 0) {
+    start.href = moduleHref(next);
+    start.querySelector('[data-start-label]')!.textContent = 'Continuer la piste';
+  } else if (start && !next && ids.length) {
+    start.querySelector('[data-start-label]')!.textContent = 'Piste terminée · revoir';
+  }
+</script>
