@@ -15,7 +15,7 @@ jobs:
     name: Fuite de secrets (gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: gitleaks
@@ -26,7 +26,7 @@ jobs:
     name: Vulnérabilités et IaC (Trivy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Scan du dépôt (dépendances, Dockerfile, secrets)
         run: |
           docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs \
@@ -37,7 +37,7 @@ jobs:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: lycheeverse/lychee-action@v2
         with:
           args: --no-progress --max-concurrency 8 --accept 200,206,403,429 'src/content/**/*.md'
