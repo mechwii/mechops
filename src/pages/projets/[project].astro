@@ -1,0 +1,177 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import NotesPanel from '../../components/NotesPanel.astro';
+import { allProjects } from '../../lib/content';
+import { levels, trackById } from '../../data/curriculum';
+import { href, projectHref, trackHref } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const list = await allProjects();
+  return list.map((p, i) => ({ params: { project: p.id }, props: { p, prev: list[i - 1], next: list[i + 1] } }));
+}
+
+const { p, prev, next } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+---
+
+<Base title={d.title} description={d.description}>
+  <div class="wrap">
+    <section class="hero rise">
+      <a class="back" href={href('/projets/')}>← Tous les projets</a>
+      <div class="meta">
+        <span class="chip chip-dark">Projet {String(d.order).padStart(2, '0')}</span>
+        <span class="chip">{levels[d.level]}</span>
+        <span class="chip">{d.duration}</span>
+        {d.tracks.slice(0, 6).map((t) => trackById[t] && <a class="chip" href={trackHref(t)}>{trackById[t].title}</a>)}
+      </div>
+      <h1 class="h1">{d.title}</h1>
+      <p class="lead">{d.description}</p>
+    </section>
+
+    <div class="layout">
+      <article class="main">
+        <section class="tracker card" data-tracker data-id={p.id}>
+          <div class="tr-head">
+            <div>
+              <p class="eyebrow">Mon projet</p>
+              <p class="h3">Suivi et dépôt GitHub</p>
+            </div>
+            <div class="status" role="radiogroup" aria-label="Statut">
+              <button type="button" data-status="todo">À faire</button>
+              <button type="button" data-status="doing">En cours</button>
+              <button type="button" data-status="done">Livré</button>
+            </div>
+          </div>
+          <div class="repo-row">
+            <span class="mono prefix">github.com/</span>
+            <input type="text" data-repo placeholder={`ton-pseudo/${d.repo}`} spellcheck="false" />
+            <a class="btn btn-sm btn-ghost" data-open target="_blank" rel="noopener" hidden>Ouvrir ↗</a>
+          </div>
+          <p class="hint">Nom de dépôt conseillé : <code>{d.repo}</code>. Une fois le lien ajouté, le projet apparaît dans ton tableau de progression.</p>
+        </section>
+
+        <div class="grid2">
+          <section class="card box">
+            <p class="eyebrow">Livrables</p>
+            <ul>{d.deliverables.map((x) => <li>{x}</li>)}</ul>
+          </section>
+          <section class="card box">
+            <p class="eyebrow">Stack</p>
+            <div class="stack">{d.stack.map((s) => <span class="chip">{s}</span>)}</div>
+          </section>
+        </div>
+
+        <section class="card box accept" data-accept data-id={p.id}>
+          <p class="eyebrow">Critères d’acceptation</p>
+          <ul class="checks">
+            {d.acceptance.map((a, i) => (
+              <li><label><input type="checkbox" data-i={i} /><span>{a}</span></label></li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="prose" data-pagefind-body>
+          <Content />
+        </div>
+
+        {d.stretch.length > 0 && (
+          <section class="card box stretch">
+            <p class="eyebrow">Bonus pour se démarquer</p>
+            <ul>{d.stretch.map((x) => <li>{x}</li>)}</ul>
+          </section>
+        )}
+
+        <nav class="pager">
+          {prev ? <a class="card card-hover" href={projectHref(prev.id)}><span class="label">← Précédent</span><strong>{prev.data.title}</strong></a> : <span />}
+          {next && <a class="card card-hover nxt" href={projectHref(next.id)}><span class="label">Suivant →</span><strong>{next.data.title}</strong></a>}
+        </nav>
+      </article>
+
+      <div class="notes-col">
+        <div class="notes-sticky">
+          <NotesPanel noteKey={`p:${p.id}`} title={d.title} />
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 5vw, 3.5rem) 2rem; max-width: 920px; }
+  .back { font-size: 0.875rem; color: var(--ink-3); text-decoration: none; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 1rem; }
+  .meta a { text-decoration: none; }
+  .lead { margin-top: 1rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
+  .tracker { padding: 1.4rem; background: linear-gradient(135deg, var(--bg-raised), var(--bg-tint)); }
+  .tr-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .tr-head .h3 { margin: 0.2rem 0 0; }
+  .status { display: flex; padding: 0.25rem; background: var(--bg-sunken); border-radius: var(--r-pill); }
+  .status button { border: 0; background: transparent; padding: 0.45rem 0.9rem; border-radius: var(--r-pill); font-size: 0.8125rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+  .status button[aria-checked='true'] { background: var(--bg-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .status button[data-status='done'][aria-checked='true'] { background: var(--accent); color: #fff; }
+  .repo-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.1rem; padding: 0.35rem 0.35rem 0.35rem 1rem; border: 1px solid var(--rule); border-radius: var(--r-pill); background: var(--bg-raised); }
+  .prefix { color: var(--ink-3); }
+  .repo-row input { flex: 1; border: 0; outline: none; background: transparent; font-family: var(--font-mono); font-size: 0.875rem; min-width: 0; height: 2.25rem; }
+  .hint { margin: 0.75rem 0 0; font-size: 0.8125rem; color: var(--ink-3); }
+  .hint code { font-family: var(--font-mono); background: var(--bg-sunken); padding: 0.05em 0.35em; border-radius: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .box { padding: 1.25rem 1.4rem; }
+  .box ul { margin: 0.7rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; font-size: 0.9rem; color: var(--ink-2); }
+  .box li::marker { color: var(--accent); }
+  .stack { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.75rem; }
+  .accept { margin: 1rem 0 2rem; }
+  .checks { list-style: none; padding: 0 !important; }
+  .checks label { display: flex; gap: 0.65rem; align-items: flex-start; cursor: pointer; }
+  .checks input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; margin-top: 0.2rem; flex: none; }
+  .checks input:checked + span { text-decoration: line-through; color: var(--ink-3); }
+  .stretch { margin-top: 2.5rem; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 2rem; }
+  .pager a { display: grid; gap: 0.3rem; padding: 1.1rem 1.25rem; text-decoration: none; color: var(--ink); }
+  .pager .nxt { text-align: right; }
+  .notes-sticky { position: sticky; top: calc(var(--header-h) + 1rem); height: calc(100vh - var(--header-h) - 2rem); }
+  @media (max-width: 1279px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .notes-col, .notes-sticky { position: static; height: 0; }
+  }
+  @media (max-width: 700px) { .grid2, .pager { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { getProject, setProject, isTask, setTask } from '../../lib/store';
+
+  const root = document.querySelector<HTMLElement>('[data-tracker]')!;
+  const id = root.dataset.id!;
+  const input = root.querySelector<HTMLInputElement>('[data-repo]')!;
+  const open = root.querySelector<HTMLAnchorElement>('[data-open]')!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-status]')];
+
+  const render = () => {
+    const p = getProject(id);
+    buttons.forEach((b) => { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(b.dataset.status === p.status)); });
+    if (document.activeElement !== input) input.value = p.repo;
+    open.hidden = !p.repo;
+    open.href = `https://github.com/${p.repo}`;
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => { setProject(id, { status: b.dataset.status as any }); render(); }));
+  let t: number | undefined;
+  input.addEventListener('input', () => {
+    clearTimeout(t);
+    t = window.setTimeout(() => {
+      const repo = input.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+      setProject(id, { repo, ...(repo && getProject(id).status === 'todo' ? { status: 'doing' } : {}) });
+      render();
+    }, 400);
+  });
+  render();
+
+  const acc = document.querySelector<HTMLElement>('[data-accept]')!;
+  const key = `proj:${acc.dataset.id}`;
+  acc.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((c) => {
+    const i = Number(c.dataset.i);
+    c.checked = isTask(key, i);
+    c.addEventListener('change', () => setTask(key, i, c.checked));
+  });
+</script>

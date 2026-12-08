@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allProjects } from '../../lib/content';
+import { levels, trackById } from '../../data/curriculum';
+import { projectHref } from '../../lib/paths';
+
+const projects = await allProjects();
+---
+
+<Base title="Projets" description="Dix projets portfolio à construire et publier sur ton GitHub, du toolkit Linux à la plateforme complète.">
+  <section class="wrap head rise">
+    <span class="eyebrow">Portfolio</span>
+    <h1 class="h1">Dix projets. <span class="grad">Ton GitHub parle pour toi.</span></h1>
+    <p class="lead">
+      Chaque projet reprend un scénario réaliste d’entreprise. Tu le construis dans ton propre dépôt, tu le documentes,
+      puis tu colles le lien ici pour suivre où tu en es. Ensemble, ils forment un portfolio complet de plateforme DevOps.
+    </p>
+  </section>
+
+  <section class="wrap">
+    <ol class="list">
+      {projects.map((p) => (
+        <li class="reveal">
+          <a class="proj card card-hover" href={projectHref(p.id)} data-project={p.id}>
+            <span class="num">{String(p.data.order).padStart(2, '0')}</span>
+            <div class="body">
+              <div class="row1">
+                <span class="mono repo">github.com/toi/{p.data.repo}</span>
+                <span class="chip" data-status>À faire</span>
+              </div>
+              <h2 class="h3">{p.data.title}</h2>
+              <p>{p.data.description}</p>
+              <div class="stack">
+                {p.data.stack.slice(0, 7).map((s) => <span class="chip">{s}</span>)}
+              </div>
+            </div>
+            <div class="side">
+              <span class="chip">{levels[p.data.level]}</span>
+              <span class="mono dur">{p.data.duration}</span>
+              <span class="tracks mono">{p.data.tracks.slice(0, 4).map((t) => trackById[t]?.code).filter(Boolean).join(' · ')}</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(2.5rem, 6vw, 4.5rem) 2.5rem; max-width: 900px; }
+  .head .h1 { margin: 0.8rem 0 1rem; }
+  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+  .proj { display: grid; grid-template-columns: 4.5rem 1fr 11rem; gap: 1.5rem; padding: 1.6rem; text-decoration: none; color: var(--ink); }
+  .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--rule-strong); }
+  .proj:hover .num { color: var(--accent); }
+  .row1 { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+  .repo { color: var(--accent-deep); font-size: 0.75rem; }
+  [data-theme='dark'] .repo { color: var(--accent); }
+  .body .h3 { margin: 0.45rem 0 0.35rem; font-size: 1.25rem; }
+  .body p { margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
+  .stack { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.9rem; }
+  .side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; text-align: right; }
+  .dur, .tracks { font-size: 0.75rem; color: var(--ink-3); }
+  [data-status][data-s='doing'] { background: var(--lab-soft); color: var(--lab); border-color: transparent; }
+  [data-status][data-s='done'] { background: var(--accent); color: #fff; border-color: transparent; }
+  @media (max-width: 860px) {
+    .proj { grid-template-columns: 1fr; gap: 0.75rem; }
+    .side { flex-direction: row; align-items: center; }
+  }
+</style>
+
+<script>
+  import { getProject } from '../../lib/store';
+  const label = { todo: 'À faire', doing: 'En cours', done: '✓ Livré' } as const;
+  document.querySelectorAll<HTMLElement>('[data-project]').forEach((a) => {
+    const p = getProject(a.dataset.project!);
+    const chip = a.querySelector<HTMLElement>('[data-status]')!;
+    chip.dataset.s = p.status;
+    chip.textContent = label[p.status];
+  });
+</script>
