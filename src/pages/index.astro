@@ -1,0 +1,335 @@
+---
+import Base from '../layouts/Base.astro';
+import { allModules, allProjects, minutes } from '../lib/content';
+import { phases, tracks } from '../data/curriculum';
+import { href, moduleHref, projectHref, trackHref } from '../lib/paths';
+
+const mods = await allModules();
+const projects = await allProjects();
+const labs = mods.filter((m) => m.data.kind === 'lab').length;
+const lessons = mods.length - labs;
+const hours = Math.round(mods.reduce((s, m) => s + m.data.duration, 0) / 60);
+const first = mods[0];
+const countByTrack = Object.fromEntries(tracks.map((t) => [t.id, mods.filter((m) => m.data.track === t.id).length]));
+---
+
+<Base>
+  <section class="hero wrap">
+    <div class="copy rise">
+      <span class="eyebrow">Parcours DevOps · gratuit · en français</span>
+      <h1 class="display">Deviens<br /><span class="grad">ingénieur DevOps</span><br />pour de vrai.</h1>
+      <p class="lead">
+        Un chemin guidé, des fondamentaux Linux jusqu’au platform engineering : leçons, labs pratiques,
+        quiz, projets à publier sur ton GitHub, et un bloc-notes à côté de chaque page.
+      </p>
+      <div class="ctas">
+        <a class="btn btn-primary" href={moduleHref(first.id)} data-resume>
+          <span data-resume-label>Commencer le parcours</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <a class="btn" href={href('/parcours/')}>Voir le programme</a>
+      </div>
+      <dl class="stats">
+        <div><dt>Leçons</dt><dd>{lessons}</dd></div>
+        <div><dt>Labs</dt><dd>{labs}</dd></div>
+        <div><dt>Projets</dt><dd>{projects.length}</dd></div>
+        <div><dt>Contenu</dt><dd>{hours} h</dd></div>
+        <div><dt>Prix</dt><dd>0 €</dd></div>
+      </dl>
+    </div>
+
+    <div class="visual rise" style="animation-delay: 0.12s">
+      <div class="window term">
+        <div class="window-bar"><i></i><i></i><i></i>~/mechops — status</div>
+        <div class="term-body">
+          <p><span class="p">$</span> mechops status</p>
+          <ul class="phase-bars" data-phase-bars>
+            {phases.map((p) => (
+              <li data-phase={p.id}>
+                <span class="pn">{p.num}</span>
+                <span class="pt">{p.title}</span>
+                <span class="pb"><i></i></span>
+                <span class="pp">0%</span>
+              </li>
+            ))}
+          </ul>
+          <p class="hint"><span class="p">$</span> <span class="typed" data-typed>mechops next</span><span class="caret"></span></p>
+          <p class="next" data-next>→ {first.data.title}</p>
+        </div>
+      </div>
+      <span class="float f1"><span class="fdot"></span>Labs 100 % gratuits</span>
+      <span class="float f2">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+        Notes synchronisées
+      </span>
+      <span class="float f3" data-streak>Série : 0 jour</span>
+    </div>
+  </section>
+
+  <section class="wrap section reveal">
+    <div class="sec-head">
+      <span class="eyebrow">Le programme</span>
+      <h2 class="h2">10 phases, de zéro à expert.</h2>
+      <p class="lead">Chaque phase s’appuie sur la précédente. Suis l’ordre, ou saute directement à ce qui te manque.</p>
+    </div>
+    <ol class="phases">
+      {phases.map((p) => {
+        const ts = tracks.filter((t) => t.phase === p.id);
+        return (
+          <li class="phase card card-hover" data-phase-card={p.id}>
+            <div class="ph-top">
+              <span class="ph-num">{p.num}</span>
+              <span class="ph-pct mono" data-phase-pct>0%</span>
+            </div>
+            <h3 class="h3">{p.title}</h3>
+            <p>{p.tagline}</p>
+            <div class="ph-tracks">
+              {ts.map((t) => (
+                <a class="chip" href={trackHref(t.id)}>{t.title}<span class="n">{countByTrack[t.id]}</span></a>
+              ))}
+            </div>
+            <div class="bar"><i data-phase-bar></i></div>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <section class="wrap section reveal">
+    <div class="sec-head">
+      <span class="eyebrow">La méthode</span>
+      <h2 class="h2">Lire, pratiquer, noter, livrer.</h2>
+    </div>
+    <div class="steps">
+      <div class="step card">
+        <span class="sn">01</span>
+        <h3 class="h3">Comprendre</h3>
+        <p>Des leçons denses et concrètes qui partent du problème, avec schémas, commandes réelles et pièges à éviter.</p>
+      </div>
+      <div class="step card">
+        <span class="sn">02</span>
+        <h3 class="h3">Pratiquer</h3>
+        <p>Des labs pas à pas, en local ou sur Killercoda, avec étapes à cocher, vérifications et solutions.</p>
+      </div>
+      <div class="step card">
+        <span class="sn">03</span>
+        <h3 class="h3">Retenir</h3>
+        <p>Un bloc-notes Markdown à côté de chaque page et un quiz pour vérifier que c’est acquis.</p>
+      </div>
+      <div class="step card">
+        <span class="sn">04</span>
+        <h3 class="h3">Livrer</h3>
+        <p>Dix projets à publier sur ton GitHub. C’est ce que regardent les recruteurs en France et en Suisse.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section reveal">
+    <div class="sec-head row">
+      <div>
+        <span class="eyebrow">Portfolio</span>
+        <h2 class="h2">Des projets qui se voient sur GitHub.</h2>
+      </div>
+      <a class="btn btn-ghost" href={href('/projets/')}>Tous les projets →</a>
+    </div>
+    <div class="projects">
+      {projects.slice(0, 3).map((p) => (
+        <a class="project card card-hover" href={projectHref(p.id)}>
+          <span class="mono repo">github.com/toi/{p.data.repo}</span>
+          <h3 class="h3">{p.data.title}</h3>
+          <p>{p.data.description}</p>
+          <div class="stack">{p.data.stack.slice(0, 5).map((s) => <span class="chip">{s}</span>)}</div>
+          <span class="mono dur">{p.data.duration}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section reveal">
+    <div class="space panel">
+      <div class="space-copy">
+        <span class="eyebrow">Ton espace</span>
+        <h2 class="h2">Ta progression te suit partout.</h2>
+        <p>
+          Modules terminés, étapes de labs, scores de quiz, notes et projets : tout est enregistré dans ton navigateur.
+          Relie ton compte GitHub pour synchroniser entre tes appareils dans un Gist privé. Sans serveur et sans frais.
+        </p>
+        <div class="ctas">
+          <a class="btn btn-primary" href={href('/connexion/')}>Relier mon GitHub</a>
+          <a class="btn btn-ghost-dark" href={href('/progression/')}>Voir ma progression</a>
+        </div>
+      </div>
+      <div class="space-viz" aria-hidden="true">
+        <div class="heat">
+          {Array.from({ length: 7 * 18 }).map((_, i) => <i style={`--o:${[0, 0.15, 0.35, 0.6, 1][(i * 7 + (i % 5) * 3) % 5]}`}></i>)}
+        </div>
+        <p class="mono">activité — 18 dernières semaines</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section reveal">
+    <div class="sec-head">
+      <span class="eyebrow">Sources</span>
+      <h2 class="h2">Construit sur les meilleures ressources.</h2>
+      <p class="lead">
+        MechOps est un parcours original. Pour aller encore plus loin, chaque module renvoie vers la documentation de
+        <a href="https://www.stephane-robert.info/docs/" target="_blank" rel="noopener">Stéphane Robert</a>, vers les documentations officielles
+        et vers des livres et labs gratuits reconnus.
+      </p>
+    </div>
+    <div class="logos">
+      {['stephane-robert.info', 'kubernetes.io', 'docs.docker.com', 'developer.hashicorp.com', 'docs.ansible.com', 'sre.google', 'roadmap.sh', 'killercoda.com', 'git-scm.com', 'opentelemetry.io', 'owasp.org', 'cyber.gouv.fr'].map((l) => (
+        <span class="logo-pill mono">{l}</span>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center;
+    padding-block: clamp(3rem, 8vw, 6.5rem) clamp(3rem, 6vw, 5rem);
+  }
+  .copy .eyebrow { margin-bottom: 1.25rem; }
+  .copy .lead { margin: 1.5rem 0 2rem; }
+  .ctas { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .stats { display: flex; gap: 0; margin: 2.75rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); flex-wrap: wrap; }
+  .stats div { padding-right: 2rem; margin-bottom: 0.5rem; }
+  .stats dt { font-size: 0.8125rem; color: var(--ink-3); }
+  .stats dd { margin: 0.1rem 0 0; font-weight: 750; font-size: 1.35rem; letter-spacing: -0.02em; }
+
+  .visual { position: relative; padding: 2rem 1rem; }
+  .term { transform: rotate(2deg); box-shadow: 0 40px 80px -30px rgba(5, 80, 60, 0.45); transition: transform 0.4s cubic-bezier(.2,.7,.2,1); }
+  .visual:hover .term { transform: rotate(0deg); }
+  .term-body { padding: 1.1rem 1.3rem 1.4rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--panel-ink); }
+  .term-body p { margin: 0; }
+  .p { color: #6ee7b7; }
+  .phase-bars { list-style: none; padding: 0; margin: 0.9rem 0 1.1rem; display: grid; gap: 0.42rem; }
+  .phase-bars li { display: grid; grid-template-columns: 1.6rem 9.5rem 1fr 2.6rem; align-items: center; gap: 0.6rem; }
+  .pn { color: var(--panel-ink-2); }
+  .pt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pb { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .pb i { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, #10b981, #6ee7b7); transition: width 1s cubic-bezier(.2,.7,.2,1); }
+  .pp { text-align: right; color: var(--panel-ink-2); }
+  .next { color: #fcd34d; margin-top: 0.3rem !important; }
+  .caret { display: inline-block; width: 0.55em; height: 1em; background: #6ee7b7; vertical-align: -0.15em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .float {
+    position: absolute; display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.55rem 0.95rem; border-radius: var(--r-pill); font-size: 0.8125rem; font-weight: 650;
+    background: var(--bg-raised); color: var(--ink); border: 1px solid var(--rule); box-shadow: var(--shadow-md);
+    animation: floaty 5s ease-in-out infinite;
+  }
+  .f1 { top: 0.5rem; left: -1rem; }
+  .f2 { bottom: 0.5rem; right: -0.5rem; background: var(--accent); color: #fff; border-color: var(--accent); animation-delay: 1.2s; }
+  [data-theme='dark'] .f2 { color: var(--accent-ink); }
+  .f3 { bottom: 3.5rem; left: -1.75rem; animation-delay: 2.1s; font-family: var(--font-mono); font-size: 0.75rem; }
+  .fdot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+  .section { padding-top: clamp(4rem, 9vw, 7rem); }
+  .sec-head { max-width: 760px; margin-bottom: 2.25rem; }
+  .sec-head .h2 { margin: 0.6rem 0 0.75rem; }
+  .sec-head.row { max-width: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+
+  .phases { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+  .phase { padding: 1.35rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .ph-top { display: flex; justify-content: space-between; align-items: center; }
+  .ph-num { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--rule-strong); }
+  .ph-pct { color: var(--ink-3); }
+  .phase p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+  .ph-tracks { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; padding-top: 0.6rem; }
+  .ph-tracks .chip { text-decoration: none; }
+  .ph-tracks .chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+  .phase .bar { margin-top: 0.75rem; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .step { padding: 1.5rem; }
+  .sn { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+  .step:nth-child(2) .sn { background: var(--lab); color: #fff; }
+  .step:nth-child(3) .sn { background: var(--accent); color: #fff; }
+  .step:nth-child(4) .sn { background: var(--info); color: #fff; }
+  .step p { color: var(--ink-2); font-size: 0.9375rem; margin: 0.5rem 0 0; }
+
+  .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .project { padding: 1.5rem; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 0.6rem; }
+  .repo { color: var(--accent-deep); font-size: 0.75rem; }
+  [data-theme='dark'] .repo { color: var(--accent); }
+  .project p { color: var(--ink-2); font-size: 0.9rem; margin: 0; }
+  .stack { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: auto; padding-top: 0.6rem; }
+  .dur { color: var(--ink-3); font-size: 0.75rem; }
+
+  .space { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; padding: clamp(2rem, 5vw, 3.5rem); align-items: center; position: relative; overflow: hidden; }
+  .space::before { content: ''; position: absolute; left: -10%; bottom: -60%; width: 70%; height: 120%; background: radial-gradient(closest-side, rgba(16, 185, 129, 0.22), transparent); pointer-events: none; }
+  .space .eyebrow { color: #6ee7b7; }
+  .space .h2 { color: var(--panel-ink); margin: 0.6rem 0 1rem; }
+  .space p { color: var(--panel-ink-2); }
+  .space .ctas { margin-top: 1.75rem; }
+  .btn-ghost-dark { border-color: rgba(255,255,255,0.18); color: var(--panel-ink); }
+  .btn-ghost-dark:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 5px; }
+  .heat i { aspect-ratio: 1; border-radius: 4px; background: rgba(110, 231, 183, var(--o)); outline: 1px solid rgba(255,255,255,0.04); }
+  .space-viz p { margin-top: 0.9rem; font-size: 0.75rem; color: var(--panel-ink-2); }
+
+  .logos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .logo-pill { padding: 0.55rem 0.95rem; border-radius: var(--r-pill); border: 1px solid var(--rule); background: var(--bg-raised); color: var(--ink-2); font-size: 0.78rem; }
+
+  @media (max-width: 1000px) {
+    .hero { grid-template-columns: 1fr; }
+    .visual { max-width: 560px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .projects { grid-template-columns: 1fr; }
+    .space { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .steps { grid-template-columns: 1fr; }
+    .phase-bars li { grid-template-columns: 1.4rem 6.5rem 1fr 2.4rem; }
+    .f1, .f3 { left: 0; }
+  }
+</style>
+
+<script>
+  import { catalog } from '../lib/catalog';
+  import { load, streak } from '../lib/store';
+  import { moduleHref } from '../lib/paths';
+
+  const s = load();
+  const n = streak();
+  const st = document.querySelector('[data-streak]');
+  if (st) st.textContent = `Série : ${n} jour${n > 1 ? 's' : ''}`;
+
+  catalog().then((c) => {
+    const trackPhase = Object.fromEntries(c.tracks.map((t) => [t.id, t.phase]));
+    const tot: Record<string, number> = {};
+    const done: Record<string, number> = {};
+    c.modules.forEach((m) => {
+      const p = trackPhase[m.t];
+      tot[p] = (tot[p] ?? 0) + 1;
+      if (s.done[m.id]?.v) done[p] = (done[p] ?? 0) + 1;
+    });
+    c.phases.forEach((p) => {
+      const pct = tot[p.id] ? Math.round(((done[p.id] ?? 0) / tot[p.id]) * 100) : 0;
+      const li = document.querySelector<HTMLElement>(`[data-phase-bars] [data-phase="${p.id}"]`);
+      if (li) {
+        li.querySelector<HTMLElement>('.pb i')!.style.setProperty('--p', `${pct}%`);
+        li.querySelector('.pp')!.textContent = `${pct}%`;
+      }
+      const card = document.querySelector<HTMLElement>(`[data-phase-card="${p.id}"]`);
+      if (card) {
+        card.querySelector<HTMLElement>('[data-phase-bar]')!.style.setProperty('--p', `${pct}%`);
+        card.querySelector('[data-phase-pct]')!.textContent = `${pct}%`;
+      }
+    });
+
+    const next = c.modules.find((m) => !s.done[m.id]?.v);
+    const started = c.modules.some((m) => s.done[m.id]?.v || s.visits[m.id]);
+    if (next) {
+      const a = document.querySelector<HTMLAnchorElement>('[data-resume]');
+      if (a) a.href = moduleHref(next.id);
+      if (started) document.querySelector('[data-resume-label]')!.textContent = 'Reprendre où j’en étais';
+      const nx = document.querySelector('[data-next]');
+      if (nx) nx.textContent = `→ ${next.title}`;
+    }
+  });
+</script>

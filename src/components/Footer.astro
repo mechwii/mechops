@@ -1,0 +1,55 @@
+---
+import { href } from '../lib/paths';
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="panel inner">
+      <div class="col-brand">
+        <div class="brand"><Logo size={30} /><strong>MechOps</strong></div>
+        <p>Un parcours DevOps libre et gratuit, des fondamentaux au niveau expert. Construit en public, hébergé sur GitHub Pages.</p>
+        <a class="btn btn-primary btn-sm" href={href('/parcours/')}>Commencer le parcours →</a>
+      </div>
+      <div>
+        <p class="eyebrow">Apprendre</p>
+        <a href={href('/parcours/')}>Parcours</a>
+        <a href={href('/labs/')}>Labs</a>
+        <a href={href('/projets/')}>Projets</a>
+        <a href={href('/ressources/')}>Ressources</a>
+      </div>
+      <div>
+        <p class="eyebrow">Mon espace</p>
+        <a href={href('/progression/')}>Progression</a>
+        <a href={href('/notes/')}>Notes</a>
+        <a href={href('/connexion/')}>Connexion</a>
+      </div>
+      <div>
+        <p class="eyebrow">Projet</p>
+        <a href="https://github.com/mechwii/mechops" target="_blank" rel="noopener">Code source ↗</a>
+        <a href="https://github.com/mechwii/mechops/issues" target="_blank" rel="noopener">Signaler une erreur ↗</a>
+        <a href="https://www.stephane-robert.info/docs/" target="_blank" rel="noopener">Stéphane Robert ↗</a>
+      </div>
+    </div>
+    <div class="base">
+      <span>© {year} MechOps · contenu CC BY-SA 4.0 · code MIT</span>
+      <span class="mono">build {import.meta.env.PUBLIC_COMMIT ?? 'local'}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: 7rem; }
+  .inner { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2.5rem; padding: clamp(1.75rem, 4vw, 3rem); }
+  .brand { display: flex; gap: 0.6rem; align-items: center; font-size: 1.1rem; }
+  .col-brand p { color: var(--panel-ink-2); font-size: 0.9375rem; max-width: 36ch; margin: 1rem 0 1.4rem; }
+  .inner a:not(.btn) { display: block; text-decoration: none; color: var(--panel-ink-2); font-size: 0.9375rem; padding: 0.25rem 0; }
+  .inner a:not(.btn):hover { color: #6ee7b7; }
+  .eyebrow { margin: 0 0 0.75rem; color: #6ee7b7; }
+  .base {
+    display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding-block: 1.5rem 2rem; color: var(--ink-3); font-size: 0.8125rem;
+  }
+  @media (max-width: 820px) { .inner { grid-template-columns: 1fr 1fr; } .col-brand { grid-column: 1 / -1; } }
+</style>

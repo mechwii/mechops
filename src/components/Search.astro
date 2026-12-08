@@ -1,0 +1,106 @@
+---
+// Recherche plein texte (Pagefind, index généré au build) — ⌘K / Ctrl+K / « / ».
+import { href } from '../lib/paths';
+const bundle = href('/pagefind/pagefind.js');
+---
+
+<dialog class="search" data-search data-bundle={bundle} aria-label="Recherche">
+  <div class="box">
+    <div class="field">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5" /><path d="m11 11 3.5 3.5" /></svg>
+      <input type="search" placeholder="Rechercher une leçon, un lab, une commande…" autocomplete="off" spellcheck="false" data-q />
+      <span class="kbd">Échap</span>
+    </div>
+    <ul class="results" data-results></ul>
+    <p class="hint" data-hint>Tape au moins deux caractères. Exemples : <em>systemd</em>, <em>multi-stage</em>, <em>PromQL</em>, <em>RBAC</em>.</p>
+  </div>
+</dialog>
+
+<style>
+  .search {
+    width: min(680px, calc(100vw - 2rem)); max-height: min(72vh, 640px); padding: 0; margin: 12vh auto auto;
+    border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--bg-raised); color: var(--ink);
+    box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.35);
+  }
+  .search::backdrop { background: rgba(7, 13, 11, 0.45); backdrop-filter: blur(4px); }
+  .box { display: flex; flex-direction: column; max-height: inherit; }
+  .field { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--rule); color: var(--ink-3); }
+  input { flex: 1; border: 0; background: transparent; outline: none; font-size: 1.05rem; color: var(--ink); }
+  input::-webkit-search-cancel-button { display: none; }
+  .results { list-style: none; margin: 0; padding: 0.5rem; overflow-y: auto; }
+  .results :global(a) {
+    display: block; padding: 0.75rem 0.9rem; border-radius: var(--r-sm); text-decoration: none; color: var(--ink);
+  }
+  .results :global(a[aria-selected='true']), .results :global(a:hover) { background: var(--accent-soft); }
+  .results :global(.t) { font-weight: 650; display: block; }
+  .results :global(.x) { font-size: 0.875rem; color: var(--ink-2); display: block; margin-top: 0.2rem; }
+  .results :global(mark) { background: transparent; color: var(--accent-deep); font-weight: 700; }
+  .results :global(.u) { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-3); }
+  .hint { margin: 0; padding: 1rem 1.25rem 1.25rem; font-size: 0.875rem; color: var(--ink-3); }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = dlg.querySelector<HTMLInputElement>('[data-q]')!;
+  const list = dlg.querySelector<HTMLUListElement>('[data-results]')!;
+  const hint = dlg.querySelector<HTMLParagraphElement>('[data-hint]')!;
+  let pf: any = null;
+  let sel = 0;
+
+  async function engine() {
+    if (pf) return pf;
+    try {
+      pf = await import(/* @vite-ignore */ dlg.dataset.bundle!);
+      await pf.options?.({ excerptLength: 22 });
+    } catch {
+      pf = false;
+    }
+    return pf;
+  }
+
+  function open() {
+    dlg.showModal();
+    input.select();
+    engine();
+  }
+
+  document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', open));
+  document.addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).isContentEditable;
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+      e.preventDefault();
+      open();
+    }
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  function highlight() {
+    list.querySelectorAll('a').forEach((a, i) => a.setAttribute('aria-selected', String(i === sel)));
+  }
+
+  let token = 0;
+  input.addEventListener('input', async () => {
+    const q = input.value.trim();
+    const mine = ++token;
+    if (q.length < 2) { list.innerHTML = ''; hint.hidden = false; return; }
+    const e = await engine();
+    if (!e) { hint.hidden = false; hint.textContent = "L'index de recherche est généré au build (npm run build)."; return; }
+    const res = await e.debouncedSearch(q, {}, 120);
+    if (!res || mine !== token) return;
+    const data = await Promise.all(res.results.slice(0, 10).map((r: any) => r.data()));
+    hint.hidden = data.length > 0;
+    if (!data.length) hint.textContent = 'Aucun résultat.';
+    list.innerHTML = data
+      .map((d: any) => `<li><a href="${d.url}"><span class="t">${d.meta?.title ?? d.url}</span><span class="x">${d.excerpt}</span><span class="u">${decodeURI(d.url)}</span></a></li>`)
+      .join('');
+    sel = 0;
+    highlight();
+  });
+
+  input.addEventListener('keydown', (e) => {
+    const items = list.querySelectorAll('a');
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, items.length - 1); highlight(); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); highlight(); e.preventDefault(); }
+    if (e.key === 'Enter' && items[sel]) { location.href = (items[sel] as HTMLAnchorElement).href; }
+  });
+</script>

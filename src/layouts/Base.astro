@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Search from '../components/Search.astro';
+import { href } from '../lib/paths';
+
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;
+  bare?: boolean;
+}
+
+const { title, description = 'Parcours DevOps guidé et gratuit : fondamentaux, labs, projets et suivi de progression.', bare = false } = Astro.props;
+const fullTitle = title ? `${title} · MechOps` : 'MechOps — devenir ingénieur DevOps';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#059669" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(href('/og.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (() => {
+        const t = localStorage.getItem('mechops:theme') ??
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip sr-only" href="#main">Aller au contenu</a>
+    {!bare && <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+    <Search />
+    <script>
+      import { startAutoSync } from '../lib/sync';
+      startAutoSync();
+
+      // Bouton « copier » sur chaque bloc de code.
+      document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrap';
+        pre.replaceWith(wrap);
+        wrap.append(pre);
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.type = 'button';
+        btn.textContent = 'copier';
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ''));
+          btn.textContent = 'copié ✓';
+          setTimeout(() => (btn.textContent = 'copier'), 1400);
+        });
+        wrap.append(btn);
+        const lang = pre.dataset.language;
+        if (lang && lang !== 'plaintext' && lang !== 'text') {
+          const tag = document.createElement('span');
+          tag.className = 'code-lang';
+          tag.textContent = lang;
+          wrap.append(tag);
+        }
+      });
+
+      // Apparition douce des blocs marqués .reveal
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
