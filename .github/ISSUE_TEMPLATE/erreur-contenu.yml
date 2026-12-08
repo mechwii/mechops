@@ -1,0 +1,21 @@
+name: Erreur dans une leçon ou un lab
+description: Une commande qui ne marche plus, une explication fausse, un lien mort.
+labels: [contenu]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page concernée
+      placeholder: https://mechwii.github.io/mechops/parcours/...
+    validations: { required: true }
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Le problème
+      description: Ce que tu as fait, ce qui s'est passé, ce que tu attendais.
+    validations: { required: true }
+  - type: textarea
+    id: env
+    attributes:
+      label: Environnement
+      placeholder: OS, versions des outils (docker version, kubectl version…)
